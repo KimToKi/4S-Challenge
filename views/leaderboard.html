@@ -9,6 +9,33 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800;900&display=swap">
   <link rel="stylesheet" href="/static/theme.css">
+  <script>
+    // LIFF: ลิงก์ https://liff.line.me/<LIFF_ID>/todo จะเปิดหน้าแรก (Endpoint URL) พร้อม ?liff.state=/todo
+    // ต้องให้ LIFF SDK พาไปหน้าปลายทาง ไม่อย่างนั้นจะค้างอยู่ที่หน้า Rank
+    (function(){
+      var params = new URLSearchParams(location.search);
+      if(!params.has('liff.state')) return;
+      document.documentElement.style.visibility = 'hidden';
+      var done = false;
+      function fallback(){
+        if(done) return; done = true;
+        var target = params.get('liff.state') || '/';
+        if(target.charAt(0) !== '/' || target.charAt(1) === '/' || target.charAt(1) === '\\') target = '/' + target.replace(/^[\/\\]+/, '');
+        location.replace(target);
+      }
+      fetch('/todo/config', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(config){
+        if(!config.liffId || config.liffId === 'preview-mode') return fallback();
+        var sdk = document.createElement('script');
+        sdk.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js';
+        sdk.onload = function(){
+          window.liff.init({ liffId: config.liffId }).catch(fallback);
+          setTimeout(fallback, 5000);
+        };
+        sdk.onerror = fallback;
+        document.head.appendChild(sdk);
+      }).catch(fallback);
+    })();
+  </script>
   <style>
     :root{--silver:#c4c0b9;--bronze:#c47a4a}
     .wrap{width:min(880px,100% - 32px)}
