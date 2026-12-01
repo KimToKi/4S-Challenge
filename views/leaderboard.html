@@ -3,254 +3,302 @@
 <head>
   <meta charset="utf-8">
   <title>4S to Silver Challenge — Leaderboard</title>
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0c0a08">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/static/theme.css">
   <style>
-    :root{
-      color-scheme:dark;
-      --bg:#0c0a08; --ink:#f7f1e7; --muted:#b9ad9b; --card:#171411; --border:#3b342a;
-      --gold:#d8b44a; --red:#a51e2b; --silver:#c4c0b9; --bronze:#b96b42;
-      --row:#1d1914; --row2:#15120f; --hover:#2a2117;
-    }
-    html,body{height:100%}
-    body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(1000px 650px at 0% 0%,#68151e88 0,transparent 62%),radial-gradient(900px 600px at 100% 20%,#3b0d1480 0,transparent 60%),var(--bg);margin:0;color:var(--ink)}
-    .wrap{width:min(960px,100%);margin:0 auto;padding:clamp(20px,4vw,32px) clamp(18px,5vw,28px)}
-    .hero{background:linear-gradient(120deg,#171411 0%,#211714 60%,#55151b 100%);color:var(--ink);border:1px solid #6f572b;border-radius:18px;padding:clamp(18px,4vw,26px) clamp(20px,5vw,28px);display:flex;align-items:center;gap:clamp(14px,3vw,24px);justify-content:space-between;box-shadow:0 12px 32px #0008,0 0 32px #a77b2520;flex-wrap:wrap}
-    .brand{display:flex;align-items:center;gap:12px;flex:1;min-width:220px}
-    .brand-mark{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border:1px solid var(--gold);border-radius:14px;color:var(--gold);font-size:16px;font-weight:900;letter-spacing:-.08em}
-    .brand .title{font-size:18px;font-weight:750;letter-spacing:.3px}
-    .brand .sub{font-size:12px;color:#d4c7b2}
-    .actions{flex-shrink:0;display:flex;align-items:center;gap:8px}
-    .actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#171011;color:#e2c7c7;border:1px solid #684047;padding:9px 12px;border-radius:9px;text-decoration:none;font-size:13px;font-weight:600;transition:background .2s ease,color .2s ease,border-color .2s ease}
-    .actions a:hover{background:#291317;color:#fff0ed;border-color:#a45a62}
-    .actions a:focus-visible{outline:3px solid #e7a0a5;outline-offset:2px}
-    .qualification{margin-top:6px;color:#e7d8b7;font-size:13px}
-    .qualification strong{color:#f1d27a;font-variant-numeric:tabular-nums}
-    .filters{margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-    .filters label{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:8px}
-    .filters input{border:1px solid #67542b;border-radius:8px;padding:7px 9px;background:#171411;color:var(--ink)}
-    .countdown{margin-top:14px;padding:12px 14px;border:1px solid #302a22;border-radius:12px;background:#12100e}
-    .countdown-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:9px}
-    .countdown h2{margin:0;color:#d4c7a2;font-size:14px;font-weight:650}
-    .countdown-period{color:var(--muted);font-size:11px}
-    .countdown-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-    .countdown-item{padding:9px 11px;border:1px solid #2e2922;border-radius:9px;background:#100e0c}
-    .countdown-label{display:block;color:#c5bcae;font-size:12px;font-weight:550}
-    .countdown-remaining{display:block;margin:5px 0 7px;color:#d4c58e;font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}
-    .countdown-remaining small{color:var(--muted);font-size:11px;font-weight:500}
-    .countdown-phase{display:block;margin:-2px 0 7px;color:var(--muted);font-size:11px}
-    .countdown-track{height:5px;overflow:hidden;border-radius:99px;background:#28231d}
-    .countdown-progress{height:100%;width:0;border-radius:inherit;background:#a88b44;transition:width .3s ease}
-    .countdown-error{margin:0;color:#ffaaa1;font-size:13px}
-    .table-wrap{margin-top:20px;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid #4a3c25;box-shadow:0 12px 30px #0006}
-    .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-    table{width:100%;min-width:980px;border-collapse:separate;border-spacing:0}
-    thead th{background:#251d12;color:#e7ca72;text-align:left;padding:14px 12px;position:sticky;top:0;font-size:13px}
-    tbody{background:var(--card)}
-    tbody tr td{padding:14px 16px;border-top:1px solid #51432f;border-bottom:1px solid #51432f}
-    tbody tr td:first-child{border-left:1px solid #51432f;border-radius:10px 0 0 10px}
-    tbody tr td:last-child{border-right:1px solid #51432f;border-radius:0 10px 10px 0}
-    tbody tr{background:#191612}
-    tbody tr:nth-child(even){background:var(--row)}
-    tbody tr:nth-child(odd){background:var(--row2)}
-    tbody tr:hover td{background:var(--hover);border-color:#766039}
-    td.rank{width:76px}
-    td.category-points{width:82px;text-align:center;color:#e7d8b7;font-variant-numeric:tabular-nums}
-    td.category-points.category-leader{background:#d8b44a0d;color:#f1d27a;font-weight:750}
-    td.category-points.category-runner-up{background:#c4c0b90b;color:#e2e0d9;font-weight:700}
-    td.category-points.category-third{background:#b96b420b;color:#d58a5b;font-weight:700}
-    .badge{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:30px;padding:0 8px;border-radius:999px;font-size:14px;font-weight:800}
-    .rank-1{background:linear-gradient(145deg,#ffe99b,#c99725);color:#241a08;border:1px solid #f3d16d}
-    .rank-2{background:linear-gradient(145deg,#e2e0d9,#99958b);color:#191713;border:1px solid #c9c4b8}
-    .rank-3{background:linear-gradient(145deg,#d58a5b,#884327);color:#fff3e8;border:1px solid #d78c5d}
+    :root{--silver:#c4c0b9;--bronze:#c47a4a}
+    .wrap{width:min(880px,100% - 32px)}
+
+    /* ---------- header ---------- */
+    .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+    .head h1{margin:0;font-size:clamp(26px,5vw,38px);font-weight:850;letter-spacing:-.02em;line-height:1.1}
+    .head h1 span{background:linear-gradient(100deg,#ffe99b,#d8b44a 45%,#e7a0a5);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .head .sub{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .refresh{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:#ffffff06;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s var(--ease)}
+    .refresh:hover{color:var(--ink);border-color:var(--gold)}
+    .refresh .spin{display:inline-block;transition:transform .6s var(--ease)}
+    .refresh.is-loading .spin{animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* ---------- mission strip ---------- */
+    .missions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .mission{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line-soft);border-radius:18px;background:linear-gradient(180deg,#18140f,#120f0c);text-decoration:none;color:inherit;transition:border-color .2s var(--ease),transform .2s var(--ease)}
+    .mission:hover{border-color:#d8b44a66;transform:translateY(-1px)}
+    .mini-ring{--p:0;--c:var(--gold);position:relative;display:grid;place-items:center;flex:none;width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#2a241d 0);transition:background .6s}
+    .mini-ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#14110e}
+    .mini-ring span{position:relative;font-size:20px}
+    .mission.business .mini-ring{--c:#77dce8}
+    .mission-copy{display:grid;gap:1px;min-width:0}
+    .countdown-label{color:var(--muted);font-size:12px;font-weight:600}
+    .countdown-remaining{color:var(--ink);font-size:22px;font-weight:850;line-height:1.2;font-variant-numeric:tabular-nums}
+    .countdown-remaining small{color:var(--muted);font-size:12px;font-weight:500}
+    .countdown-phase{color:var(--muted);font-size:11.5px}
+    .countdown-track{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .mission-foot{display:flex;justify-content:space-between;gap:8px;margin:8px 4px 0;color:var(--muted);font-size:11.5px}
+    .countdown-error{margin:8px 4px 0;color:var(--danger);font-size:13px}
+
+    /* ---------- controls ---------- */
+    .controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:26px 0 14px}
+    .sort{display:flex;gap:4px;padding:4px;border:1px solid var(--line-soft);border-radius:999px;background:#ffffff05;overflow-x:auto;scrollbar-width:none}
+    .sort button{flex:none;min-height:34px;padding:6px 13px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s var(--ease)}
+    .sort button[aria-pressed="true"]{background:var(--ink);color:#14110e}
+    .search{position:relative;flex:1 1 200px;max-width:280px}
+    .search input{width:100%;min-height:42px;padding:8px 14px 8px 36px;border:1px solid var(--line-soft);border-radius:999px;background:#ffffff05;color:var(--ink);font:inherit;font-size:14px}
+    .search input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px #d8b44a2a}
+    .search::before{content:"⌕";position:absolute;left:14px;top:50%;transform:translateY(-52%);color:var(--muted);font-size:17px}
+
+    .qualification{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin:0 4px 10px}
+    .qualification:empty{display:none}
+    .qualification strong{color:var(--gold-2);font-size:14px;font-variant-numeric:tabular-nums}
+
+    /* ---------- podium ---------- */
+    .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:10px;margin:8px 0 22px}
+    .podium:empty{display:none}
+    .pod{position:relative;display:grid;justify-items:center;gap:6px;padding:16px 10px 14px;border:1px solid var(--line-soft);border-radius:22px 22px 16px 16px;background:linear-gradient(180deg,#1b1612,#110e0b);text-align:center;cursor:pointer;animation:podRise .7s cubic-bezier(.2,1.2,.3,1) both;transition:transform .2s var(--ease)}
+    .pod:hover{transform:translateY(-3px)}
+    .pod.p1{order:2;padding-top:26px;border-color:#d8b44a88;background:radial-gradient(240px 160px at 50% 0%,#d8b44a2e,transparent 70%),linear-gradient(180deg,#221a10,#110e0b);box-shadow:0 18px 44px -20px #d8b44a88;animation-delay:.15s}
+    .pod.p2{order:1;border-color:#c4c0b955;animation-delay:.3s}
+    .pod.p3{order:3;border-color:#c47a4a66;animation-delay:.42s}
+    @keyframes podRise{from{opacity:0;transform:translateY(26px) scale(.96)}}
+    .crown{position:absolute;top:-16px;font-size:26px;filter:drop-shadow(0 0 10px #d8b44a);animation:bob 2.6s ease-in-out infinite}
+    @keyframes bob{50%{transform:translateY(-4px) rotate(-6deg)}}
+    .pod .avatar{width:64px;height:64px;font-size:24px}
+    .pod.p1 .avatar{width:84px;height:84px;font-size:30px;border-color:var(--gold-2);box-shadow:0 0 0 4px #0c0a08,0 0 26px #d8b44a77}
+    .pod.p2 .avatar{border-color:var(--silver)}
+    .pod.p3 .avatar{border-color:var(--bronze)}
+    .pod-rank{position:absolute;top:10px;left:10px}
+    .pod-name{max-width:100%;font-weight:800;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+    .pod-value{font-size:22px;font-weight:900;color:var(--gold-2);font-variant-numeric:tabular-nums;line-height:1}
+    .pod.p1 .pod-value{font-size:28px}
+    .pod small{color:var(--muted);font-size:11px}
+    .pod.on-fire{box-shadow:0 0 0 1px #ff8b3255,0 14px 36px -18px #ff8b32aa}
+    .pod .titles{justify-content:center}
+
+    /* ---------- list ---------- */
+    .list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+    .row{border:1px solid transparent;border-radius:16px;background:#ffffff04;animation:rise .45s var(--ease) both;transition:background .2s var(--ease),border-color .2s var(--ease)}
+    .row:hover{background:#ffffff08}
+    .row.is-open{border-color:var(--line);background:linear-gradient(180deg,#1a1612,#14110e)}
+    .row.below{opacity:.62}
+    .row.below:hover,.row.below.is-open{opacity:1}
+    .row-main{display:grid;grid-template-columns:44px auto minmax(0,1fr) auto 20px;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+    .row-main:focus-visible{outline:2px solid var(--gold-2);outline-offset:-2px;border-radius:16px}
+    .row-rank{color:var(--muted);font-weight:800;font-size:15px;text-align:center;font-variant-numeric:tabular-nums}
+    .row-who{display:grid;gap:4px;min-width:0}
+    .row-name{display:flex;align-items:center;gap:4px;min-width:0;font-weight:700;overflow:hidden}
+    .row-name span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .row-bar{height:4px;border-radius:99px;background:#2a241d;overflow:hidden;max-width:220px}
+    .row-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#a51e2b,#d8b44a);transition:width .8s var(--ease)}
+    .row-value{font-weight:850;font-size:18px;color:var(--gold-2);text-align:right;font-variant-numeric:tabular-nums}
+    .row-value small{display:block;color:var(--muted);font-size:10.5px;font-weight:600}
+    .chev{color:var(--muted);transition:transform .25s var(--ease)}
+    .row.is-open .chev{transform:rotate(180deg)}
+    .row-detail{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s var(--ease)}
+    .row.is-open .row-detail{grid-template-rows:1fr}
+    .row-detail > div{overflow:hidden}
+    .detail-inner{padding:4px 14px 16px}
+    .divider{display:flex;align-items:center;gap:10px;margin:10px 4px;color:#e7a0a5;font-size:12px;font-weight:700}
+    .divider::before,.divider::after{content:"";flex:1;height:1px;background:repeating-linear-gradient(90deg,#e7a0a566 0 6px,transparent 6px 12px)}
+
+    /* shared bits */
+    .avatar{position:relative;display:grid;place-items:center;width:40px;height:40px;flex:none;overflow:hidden;border:2px solid #6f572b;border-radius:50%;background:linear-gradient(145deg,#55151b,#211b12);color:var(--gold-2);font-size:16px;font-weight:850}
+    .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .badge{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:26px;padding:0 8px;border-radius:999px;font-size:12.5px;font-weight:850;font-variant-numeric:tabular-nums}
+    .rank-1{background:linear-gradient(145deg,#ffe99b,#c99725);color:#241a08}
+    .rank-2{background:linear-gradient(145deg,#f0eee8,#99958b);color:#191713}
+    .rank-3{background:linear-gradient(145deg,#e09a6b,#884327);color:#fff3e8}
     .rank-n{background:#2b1718;color:#f0b5ac;border:1px solid #71333a}
-    .points{font-weight:800;color:#f1d27a;font-variant-numeric:tabular-nums}
-    .name{font-weight:600}
-    .member-name-link{color:inherit;text-decoration:none;overflow-wrap:anywhere}
-    .member-name-link:hover{text-decoration:underline}
-    .member-name-link:focus-visible{outline:2px solid #f1d27a;outline-offset:2px;border-radius:2px}
-    .member-card{display:flex;align-items:center;gap:10px;min-width:170px}
-    .member-avatar{position:relative;display:grid;place-items:center;width:40px;height:40px;flex:none;overflow:hidden;border:1px solid #9a792c;border-radius:50%;background:linear-gradient(145deg,#55151b,#211b12);color:#f1d27a;font-size:17px;font-weight:850}
-    .member-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    .member-card-copy{display:grid;gap:3px;min-width:0}
-    .member-card-copy strong{overflow-wrap:anywhere}
-    .rank-fire{margin-right:5px;font-size:16px;filter:drop-shadow(0 0 6px #ff8b32)}
-    .member-level-icon{margin-left:5px;font-size:15px;vertical-align:1px}
-    .member-card-copy small{color:var(--muted);font-size:11px;font-weight:500}
-    td.level-cell{min-width:170px}
-    .level-label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
-    .level-label strong{color:#f1d27a}
-    .level-label span{color:var(--muted);font-size:11px;white-space:nowrap}
-    .level-bar{height:8px;overflow:hidden;border-radius:99px;background:#332b20}
-    .level-fill{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a51e2b,#d8b44a);transition:width .3s ease}
-    .level-stages{display:flex;justify-content:space-between;margin-top:6px;font-size:12px}
-    .level-stage{opacity:.35;filter:grayscale(1);transition:opacity .2s ease,filter .2s ease,transform .2s ease}
-    .level-stage.is-reached{opacity:.75;filter:none}
-    .level-stage.is-current{opacity:1;filter:none;transform:scale(1.2);text-shadow:0 0 8px #d8b44a90}
-    .category-title{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin:1px 0 0;padding:1px 5px;border-radius:4px;background:#2a2111;color:#d8b44a;font-size:10px;font-weight:600;line-height:1.3;white-space:nowrap}
-    .empty-state{text-align:center;color:var(--muted);padding:28px}
-    .muted{color:var(--muted);font-size:12px;margin-top:12px;text-align:right}
+    .rank-fire{font-size:14px;filter:drop-shadow(0 0 6px #ff8b32)}
+    .member-level-icon{font-size:13px}
+    .titles{display:flex;flex-wrap:wrap;gap:4px}
+    .category-title{display:inline-flex;padding:1px 7px;border:1px solid #d8b44a40;border-radius:999px;background:#2a2111;color:var(--gold);font-size:10px;font-weight:700;white-space:nowrap}
+    .cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+    .cat{padding:10px 8px;border:1px solid var(--line-soft);border-radius:12px;background:#0f0d0b;text-align:center}
+    .cat small{display:block;color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.04em}
+    .cat b{display:block;margin-top:2px;font-size:17px;font-variant-numeric:tabular-nums}
+    .cat.category-leader{border-color:#d8b44a80;background:#d8b44a12}.cat.category-leader b{color:var(--gold-2)}
+    .cat.category-runner-up{border-color:#c4c0b950}.cat.category-runner-up b{color:#e2e0d9}
+    .cat.category-third{border-color:#c47a4a60}.cat.category-third b{color:#e09a6b}
+    .cat .place{font-size:10px;color:var(--muted)}
+    .level{margin-top:12px}
+    .level-label{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;margin-bottom:6px}
+    .level-label b{color:var(--ink-2)}
+    .level-bar{height:8px;overflow:hidden;border-radius:99px;background:#2a241d}
+    .level-fill{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a51e2b,#d8b44a);transition:width .6s var(--ease)}
+    .level-stages{display:flex;justify-content:space-between;margin-top:6px;font-size:13px}
+    .level-stage{opacity:.3;filter:grayscale(1)}
+    .level-stage.is-reached{opacity:.8;filter:none}
+    .level-stage.is-current{opacity:1;filter:none;transform:scale(1.25);text-shadow:0 0 8px #d8b44a90}
+    .detail-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:12px}
+    .detail-foot a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:700;font-size:12.5px}
+    .detail-foot a:hover{border-color:var(--gold)}
+    .empty-state{padding:36px;border:1px dashed var(--line);border-radius:16px;color:var(--muted);text-align:center}
+    .note{margin:18px 4px 0;color:var(--muted);font-size:12px;text-align:center}
 
-    @media (max-width:1024px){
-      .wrap{padding:24px clamp(18px,6vw,28px)}
-      .hero{gap:18px}
-      .brand .title{font-size:clamp(17px,2.8vw,20px)}
-      .brand{min-width:0}
-      thead th,tbody td{padding:12px 14px}
+    @media(max-width:640px){
+      .wrap{width:calc(100% - 24px)}
+      .missions{grid-template-columns:1fr 1fr;gap:8px}
+      .mission{flex-direction:column;align-items:flex-start;gap:10px;padding:12px}
+      .mini-ring{width:48px;height:48px}
+      .mini-ring span{font-size:17px}
+      .countdown-remaining{font-size:19px}
+      .controls{margin-top:20px}
+      .search{max-width:none;flex-basis:100%}
+      .podium{gap:6px}
+      .pod{padding:14px 6px 12px;border-radius:18px 18px 12px 12px}
+      .pod.p1{padding-top:22px}
+      .pod .avatar{width:52px;height:52px;font-size:20px}
+      .pod.p1 .avatar{width:66px;height:66px}
+      .pod-name{font-size:12.5px}
+      .pod-value{font-size:18px}
+      .pod.p1 .pod-value{font-size:22px}
+      .pod .titles{display:none}
+      .row-main{grid-template-columns:30px auto minmax(0,1fr) auto 16px;gap:10px;padding:10px}
+      .row-rank{font-size:13px}
+      .cats{gap:6px}
+      .cat b{font-size:15px}
     }
 
-    @media (max-width:720px){
-      .wrap{padding:22px 16px}
-      .hero{flex-direction:column;align-items:flex-start;text-align:left;padding:20px}
-      .brand{width:100%;gap:10px}
-      .brand .title{font-size:17px}
-      .brand .sub{font-size:11px}
-      .actions{width:100%;flex-wrap:wrap;gap:8px}
-      .actions a{flex:1 1 100px;width:auto;min-height:44px;font-size:13px;padding:9px 10px}
-      .countdown-head{align-items:flex-start;flex-direction:column;gap:4px}
-      .countdown-grid{grid-template-columns:1fr}
-      .muted{text-align:left;margin-top:16px}
-      table{min-width:0}
-      td.rank{width:auto}
-    }
-
-    @media (max-width:600px){
-      .table-wrap{background:transparent;border:0;box-shadow:none;padding:0}
-      .table-scroll{overflow:visible}
-      table{min-width:0;border-spacing:0 14px}
-      thead{display:none}
-      tbody{display:block;padding:4px 0}
-      tbody tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border:1px solid #625033;border-radius:14px;background:var(--card);box-shadow:0 8px 20px #0006;padding:16px 14px}
-      tbody tr:nth-child(even),tbody tr:nth-child(odd){background:var(--card)}
-      tbody tr:hover{background:var(--card)}
-      tbody tr:hover td{background:var(--card);border-color:#625033}
-      tbody tr td{border:0;border-radius:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:15px;width:auto}
-      tbody td[data-label]::before{content:attr(data-label);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-      tbody td.rank{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;width:auto}
-      tbody td.rank::before{content:none}
-      tbody td.rank{grid-column:1;flex-direction:row;align-items:center;gap:8px}
-      tbody td.name{grid-column:2/-1;align-self:center;font-weight:700;color:var(--ink)}
-      tbody td.category-points{align-items:center;text-align:center;padding:9px 3px;border:0;border-radius:6px;background:#201b15;font-size:14px}
-      tbody td.category-points::before{text-align:center}
-      tbody td.category-points.category-leader{background:#d8b44a12}
-      tbody td.category-points.category-runner-up{background:#c4c0b910}
-      tbody td.category-points.category-third{background:#b96b4210}
-      tbody td.level-cell{grid-column:1/-1;min-width:0}
-      tbody td.level-cell::before{content:none}
-      tbody td.level-cell{display:block}
-      tbody td.points{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;padding:10px 8px 0 0;border-top:1px solid #4a3c25;font-size:18px;text-align:left}
-      tbody td.points::before{display:block;color:var(--muted);font-size:12px}
-      tbody td.empty-state{grid-column:1/-1;display:block;text-align:center}
-      .badge{min-width:38px;height:30px;padding:0 7px;font-size:14px}
-    }
-
-    @media (max-width:420px){
-      .hero{gap:12px}
-      .brand{flex-direction:row;align-items:flex-start}
-      .brand-mark{width:40px;height:40px}
-      .brand .title{font-size:16px}
-      .badge{min-width:36px;height:28px;padding:0 6px;font-size:13px}
-    }
+    /* ===== Business Owner crown ===== */
+    .avatar-wrap{position:relative;display:inline-grid;flex:none}
+    .avatar-wrap.is-bo .avatar{border-color:#ffd75e;box-shadow:0 0 0 3px #0c0a08,0 0 16px #ffd75e88}
+    .bo-badge{position:absolute;top:-9px;right:-7px;z-index:2;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6,transparent 60%),linear-gradient(145deg,#ffe99b,#c99725);box-shadow:0 0 0 2px #0c0a08,0 0 12px #ffd75e;font-size:12px;line-height:1;transform:rotate(14deg);animation:boBob 2.8s ease-in-out infinite}
+    .pod .bo-badge{width:28px;height:28px;font-size:15px;top:-8px;right:-4px}
+    .pod.p1 .bo-badge{width:32px;height:32px;font-size:17px}
+    @keyframes boBob{50%{transform:rotate(4deg) translateY(-2px)}}
+    .category-title.first-circle{border-color:#ffd75e99;background:linear-gradient(110deg,#5a4310,#2a2111);color:#ffe99b;box-shadow:0 0 10px #ffd75e44}
+    .circle-note{flex-basis:100%;color:#ffe99b;font-size:12px}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="hero">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">4S</div>
-        <div>
-          <div class="title">Leader Board 4S to Silver</div>
-        </div>
+  <header class="topnav">
+    <div class="topnav-inner">
+      <a class="topnav-brand" href="/" aria-label="4S to Silver Challenge หน้าแรก">
+        <span class="nav-mark" aria-hidden="true">4S</span>
+        <span class="topnav-title"><strong>4S to Silver</strong><small>Challenge</small></span>
+      </a>
+      <nav class="topnav-links" aria-label="เมนูหลัก">
+        <a href="/" title="ดูอันดับคะแนนทุกคน" aria-current="page"><span class="nav-ico" aria-hidden="true">🏆</span><span>Rank</span></a>
+        <a href="/missions" title="ดูภารกิจประจำเดือน"><span class="nav-ico" aria-hidden="true">💎</span><span>Missions</span></a>
+        <a href="/profile" title="ดูโปรไฟล์และคำสั่งวันนี้"><span class="nav-ico" aria-hidden="true">👤</span><span>Profile</span></a>
+        <a href="/todo" title="To Do List กดคำสั่งเช็คลิสต์"><span class="nav-ico" aria-hidden="true">✅</span><span>To Do</span></a>
+        <a href="/rules" title="กติกาและคะแนน"><span class="nav-ico" aria-hidden="true">📜</span><span>Rules</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <header class="head rise">
+      <div>
+        <h1>Leader Board <span>4S to Silver</span></h1>
+        <p class="sub">คะแนนสะสมของทุกคน · แตะชื่อเพื่อดูรายละเอียด S1–S4 และ Level</p>
       </div>
-      <div class="actions">
-        <a href="/missions" aria-label="ดูภารกิจประจำเดือน">💎 Missions</a>
-        <a href="/profile" aria-label="ดูโปรไฟล์และคำสั่งวันนี้">👤 Profile</a>
-        <a href="/rules" aria-label="กติกาและคะแนน">📜 Rules</a>
+      <button type="button" class="refresh" id="refresh" aria-label="รีเฟรชข้อมูลล่าสุด"><span class="spin" aria-hidden="true">↻</span> รีเฟรช</button>
+    </header>
+
+    <section aria-labelledby="countdown-title" class="rise">
+      <h2 id="countdown-title" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">ภารกิจรวม เฟสละ 50 เคส</h2>
+      <div class="missions" aria-live="polite">
+        <a class="mission" href="/missions">
+          <span class="mini-ring" id="product-ring"><span aria-hidden="true">📦</span></span>
+          <span class="mission-copy">
+            <span class="countdown-label">เคสสินค้าที่ทำได้</span>
+            <strong id="product-done" class="countdown-remaining">— <small>/ 50 เคส</small></strong>
+            <span id="product-phase" class="countdown-phase">เฟส —</span>
+          </span>
+          <span class="countdown-track" role="progressbar" aria-label="เคสสินค้าที่ทำสำเร็จ" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0"><span id="product-progress"></span></span>
+        </a>
+        <a class="mission business" href="/missions">
+          <span class="mini-ring" id="business-ring"><span aria-hidden="true">💼</span></span>
+          <span class="mission-copy">
+            <span class="countdown-label">เคสเล่าธุรกิจที่ทำได้</span>
+            <strong id="business-done" class="countdown-remaining">— <small>/ 50 เคส</small></strong>
+            <span id="business-phase" class="countdown-phase">เฟส —</span>
+          </span>
+          <span class="countdown-track" role="progressbar" aria-label="เคสเล่าธุรกิจที่ทำสำเร็จ" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0"><span id="business-progress"></span></span>
+        </a>
       </div>
+      <div class="mission-foot"><span>🎯 ภารกิจรวม · เฟสละ 50 เคส</span><span id="countdown-period"></span></div>
+      <p id="countdown-error" class="countdown-error" role="status" hidden></p>
+    </section>
+
+    <div class="controls">
+      <div class="sort" role="group" aria-label="เรียงอันดับตาม">
+        <button type="button" data-sort="points" aria-pressed="true">รวม</button>
+        <button type="button" data-sort="s1" aria-pressed="false" title="S1 สินค้า">S1 สินค้า</button>
+        <button type="button" data-sort="s2" aria-pressed="false" title="S2 คน">S2 คน</button>
+        <button type="button" data-sort="s3" aria-pressed="false" title="S3 ความสำเร็จ">S3 ความสำเร็จ</button>
+        <button type="button" data-sort="s4" aria-pressed="false" title="S4 พัฒนา">S4 พัฒนา</button>
+      </div>
+      <label class="search"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">ค้นหาชื่อ</span><input id="search" type="search" placeholder="ค้นหาชื่อ..." autocomplete="off"></label>
     </div>
 
     <div id="qualification" class="qualification"></div>
-
-    <section class="countdown" aria-labelledby="countdown-title">
-      <div class="countdown-head">
-        <h2 id="countdown-title">🎯 ภารกิจรวมประจำเดือน</h2>
-        <span id="countdown-period" class="countdown-period"></span>
-      </div>
-      <p id="countdown-error" class="countdown-error" role="status" hidden></p>
-      <div class="countdown-grid" aria-live="polite">
-        <article class="countdown-item">
-          <span class="countdown-label">📦 เคสสินค้าที่ทำได้</span>
-          <strong id="product-done" class="countdown-remaining">— <small>/ 50 เคส</small></strong>
-          <span id="product-phase" class="countdown-phase">เฟส 1 · เป้าหมายหลัก</span>
-          <div class="countdown-track" role="progressbar" aria-label="เคสสินค้าที่ทำสำเร็จ" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0">
-            <div id="product-progress" class="countdown-progress"></div>
-          </div>
-        </article>
-        <article class="countdown-item">
-          <span class="countdown-label">💼 เคสเล่าธุรกิจที่ทำได้</span>
-          <strong id="business-done" class="countdown-remaining">— <small>/ 50 เคส</small></strong>
-          <span id="business-phase" class="countdown-phase">เฟส 1 · เป้าหมายหลัก</span>
-          <div class="countdown-track" role="progressbar" aria-label="เคสเล่าธุรกิจที่ทำสำเร็จ" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0">
-            <div id="business-progress" class="countdown-progress"></div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <div class="table-wrap">
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Rank</th><th>Name</th><th>S1 สินค้า</th><th>S2 คน</th>
-              <th>S3 ความสำเร็จ</th><th>S4 พัฒนา</th><th>Level</th><th>Total</th>
-            </tr>
-          </thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
-    </div>
-    <div class="muted">รีเฟรชหน้าเพื่ออัปเดตข้อมูลล่าสุด</div>
-  </div>
+    <div id="podium" class="podium" aria-label="3 อันดับแรก"></div>
+    <ol id="list" class="list" aria-label="ตารางอันดับ"></ol>
+    <p class="note">รีเฟรชหน้าเพื่ออัปเดตข้อมูลล่าสุด</p>
+  </main>
   <script>
-    const tbody = document.getElementById('tbody');
-    const qualificationEl = document.getElementById('qualification');
-    const countdownPeriod = document.getElementById('countdown-period');
-    const countdownError = document.getElementById('countdown-error');
+    const $ = (id) => document.getElementById(id);
+    const qualificationEl = $('qualification');
+    const countdownPeriod = $('countdown-period');
+    const countdownError = $('countdown-error');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const CATEGORIES = ['s1', 's2', 's3', 's4'];
+    const CATEGORY_INFO = {
+      s1: { label: 'S1', name: 'S1 สินค้า', title: 'Sales Star' },
+      s2: { label: 'S2', name: 'S2 คน', title: 'Team Builder' },
+      s3: { label: 'S3', name: 'S3 ความสำเร็จ', title: 'Pin Champion' },
+      s4: { label: 'S4', name: 'S4 พัฒนา', title: 'Growth Champion' }
+    };
+    const board = { rows: [], displayRows: [], categoryScores: {}, qualifyingScore: null, sort: 'points', query: '', open: new Set(), animated: false };
+
+    function h(tag, attrs = {}, ...children){
+      const el = document.createElement(tag);
+      for(const [key, value] of Object.entries(attrs || {})){
+        if(value === false || value == null) continue;
+        if(key === 'class') el.className = value;
+        else if(key === 'style') el.style.cssText = value;
+        else if(key.startsWith('on')) el.addEventListener(key.slice(2), value);
+        else el.setAttribute(key, value === true ? '' : value);
+      }
+      for(const child of children.flat()){
+        if(child == null || child === false) continue;
+        el.append(child instanceof Node ? child : document.createTextNode(String(child)));
+      }
+      return el;
+    }
 
     function renderCountdown(payload){
       const countdown = payload?.data;
       if(!countdown) throw new Error('ข้อมูล Countdown ไม่ครบ');
-      const productDone = Number(countdown.productCasesDone);
-      const businessDone = Number(countdown.businessCasesDone);
-      const productPhase = Number(countdown.productPhase);
-      const businessPhase = Number(countdown.businessPhase);
-      if(!Number.isInteger(productDone) || productDone < 0 || productDone > 100
-        || !Number.isInteger(businessDone) || businessDone < 0 || businessDone > 100
-        || ![1, 2].includes(productPhase) || ![1, 2].includes(businessPhase)) {
+      const target = Number(countdown.phaseTarget) || 50;
+      const missions = [
+        { key: 'product', label: 'เคสสินค้าที่ทำสำเร็จ' },
+        { key: 'business', label: 'เคสเล่าธุรกิจที่ทำสำเร็จ' }
+      ].map((mission) => ({
+        ...mission,
+        done: Number(countdown[`${mission.key}CasesDone`]),
+        total: Number(countdown[`${mission.key}CasesTotal`]),
+        phase: Number(countdown[`${mission.key}Phase`])
+      }));
+      if(missions.some(({ done, total, phase }) => !Number.isInteger(done) || done < 0 || done >= target
+        || !Number.isInteger(total) || total < done || !Number.isInteger(phase) || phase < 1)) {
         throw new Error('ข้อมูล Countdown ไม่ถูกต้อง');
       }
-      const productTarget = productPhase === 1 ? 50 : 100;
-      const businessTarget = businessPhase === 1 ? 50 : 100;
-      const productPhaseDone = productDone - (productPhase === 1 ? 0 : 50);
-      const businessPhaseDone = businessDone - (businessPhase === 1 ? 0 : 50);
-      document.getElementById('product-done').innerHTML = `${productDone} <small>/ ${productTarget} เคส</small>`;
-      document.getElementById('business-done').innerHTML = `${businessDone} <small>/ ${businessTarget} เคส</small>`;
-      document.getElementById('product-phase').textContent = productPhase === 1
-        ? 'เฟส 1 · เป้าหมายหลัก'
-        : 'เฟส 2 · โบนัสถึง 100';
-      document.getElementById('business-phase').textContent = businessPhase === 1
-        ? 'เฟส 1 · เป้าหมายหลัก'
-        : 'เฟส 2 · โบนัสถึง 100';
-      document.getElementById('product-progress').style.width = `${productPhaseDone * 2}%`;
-      document.getElementById('business-progress').style.width = `${businessPhaseDone * 2}%`;
-      const productProgress = document.querySelector('[aria-label="เคสสินค้าที่ทำสำเร็จ"]');
-      const businessProgress = document.querySelector('[aria-label="เคสเล่าธุรกิจที่ทำสำเร็จ"]');
-      productProgress.setAttribute('aria-valuenow', productPhaseDone);
-      businessProgress.setAttribute('aria-valuenow', businessPhaseDone);
-      productProgress.setAttribute('aria-valuetext', `${productDone}/${productTarget} เคส · เฟส ${productPhase}`);
-      businessProgress.setAttribute('aria-valuetext', `${businessDone}/${businessTarget} เคส · เฟส ${businessPhase}`);
-      countdownPeriod.textContent = `เดือน ${payload.meta?.ym || ''}`;
+      missions.forEach(({ key, label, done, total, phase }) => {
+        $(`${key}-done`).innerHTML = `${done} <small>/ ${target} เคส</small>`;
+        $(`${key}-phase`).textContent = `เฟส ${phase} · สะสมทั้งหมด ${total} เคส`;
+        $(`${key}-ring`).style.setProperty('--p', String(done / target * 100));
+        const track = document.querySelector(`[aria-label="${label}"]`);
+        track.setAttribute('aria-valuemax', String(target));
+        track.setAttribute('aria-valuenow', String(done));
+        track.setAttribute('aria-valuetext', `เฟส ${phase} · ${done}/${target} เคส · สะสม ${total} เคส`);
+      });
+      countdownPeriod.textContent = 'สะสมต่อเนื่อง ไม่รีเซ็ตรายเดือน';
       countdownError.hidden = true;
     }
 
@@ -265,170 +313,242 @@
       if (Number.isInteger(num)) return String(num);
       return num.toFixed(2).replace(/\.0+$/, '').replace(/(\.\d*[1-9])0+$/, '$1');
     }
-
     function getLevelProgress(totalPoints){
       const total = Math.max(0, Number(totalPoints) || 0);
       const level = Math.floor(total / 100);
       return { level, progress: total - level * 100 };
     }
-
     function getLevelIcon(level){
       const icons = ['🌱', '🌿', '🌳', '🌋', '💎', '🔮', '🌌', '⚡', '🐉', '🌠', '👑'];
       return icons[level % icons.length];
     }
+    function getProgressIcons(){ return ['🌱', '✨', '🔥', '🌟', '🚀']; }
 
-    function getProgressIcons(){
-      return ['🌱', '✨', '🔥', '🌟', '🚀'];
+    function countUp(el, value){
+      const target = Number(value);
+      if(!Number.isFinite(target) || reduceMotion || board.animated){ el.textContent = formatPoints(value); return; }
+      const start = performance.now(); const duration = 900;
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = t < 1 ? formatPoints(Math.round(target * eased * 10) / 10) : formatPoints(target);
+        if(t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
     }
 
-    function renderLevelStages(progress){
+    function avatarFor(row){
+      const avatar = h('span', { class: 'avatar' });
+      const wrap = h('span', { class: `avatar-wrap${row.businessOwner?.unlocked ? ' is-bo' : ''}` }, avatar);
+      if(row.businessOwner?.unlocked){
+        wrap.append(h('span', { class: 'bo-badge', role: 'img', 'aria-label': 'Amway Business Owner', title: 'Amway Business Owner' }, '👑'));
+      }
+      avatar.append(h('span', { 'aria-hidden': 'true' }, Array.from(String(row.display_name || 'สมาชิก').trim())[0] || '👤'));
+      const img = h('img', { alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', src: `/profile/picture?user_id=${encodeURIComponent(row.user_id)}` });
+      img.addEventListener('error', () => img.remove());
+      avatar.append(img);
+      return wrap;
+    }
+    function rankBadge(rank){
+      const cls = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : 'rank-n';
+      const label = rank === 1 ? '🥇 1' : rank === 2 ? '🥈 2' : rank === 3 ? '🥉 3' : String(rank);
+      return h('span', { class: `badge ${cls}` }, label);
+    }
+    function categoryPlace(row, category){
+      const score = Number(row[category]);
+      return score > 0 ? board.categoryScores[category].filter((other) => other > score).length + 1 : 0;
+    }
+    function titlesFor(row){
+      return CATEGORIES.filter((category) => Number(row[category]) > 0 && categoryPlace(row, category) === 1)
+        .map((category) => CATEGORY_INFO[category].title);
+    }
+    function titleChips(row){
+      const chips = titlesFor(row).map((title) => h('span', { class: 'category-title' }, title));
+      if(row.businessOwner?.firstCircle) chips.unshift(h('span', { class: 'category-title first-circle', title: 'ทำ /ABO ≥ 4 และ /M ≥ 5 ในเดือนนี้ ขึ้นอันดับ 1 ทันที' }, '👑 First Circle'));
+      return chips;
+    }
+    function nameLine(row, level){
+      const line = h('span', { class: 'row-name' });
+      if(row.fires?.rank === true) line.append(h('span', { class: 'rank-fire', role: 'img', 'aria-label': 'ไฟครบทั้ง 4S ต่อเนื่อง' }, '🔥'));
+      line.append(h('span', { class: 'n' }, row.display_name || 'สมาชิก'));
+      line.append(h('span', { class: 'member-level-icon', role: 'img', 'aria-label': `Level ${level}` }, getLevelIcon(level)));
+      return line;
+    }
+    function metricOf(row){ return board.sort === 'points' ? Number(row.points) : Number(row[board.sort]); }
+    function metricLabel(){ return board.sort === 'points' ? 'คะแนนรวม' : CATEGORY_INFO[board.sort].name; }
+
+    function detailFor(row, prevRow){
+      const { level, progress } = getLevelProgress(row.points);
       const currentStage = Math.min(4, Math.floor(progress / 20));
-      return getProgressIcons().map((icon, index) => {
-        const state = index < currentStage ? 'is-reached' : index === currentStage ? 'is-current' : '';
-        return `<span class="level-stage ${state}" aria-hidden="true">${icon}</span>`;
-      }).join('');
+      const gap = prevRow ? metricOf(prevRow) - metricOf(row) : null;
+      return h('div', { class: 'detail-inner' },
+        h('div', { class: 'cats' }, CATEGORIES.map((category) => {
+          const place = categoryPlace(row, category);
+          const cls = place === 1 ? 'category-leader' : place === 2 ? 'category-runner-up' : place === 3 ? 'category-third' : '';
+          return h('div', { class: `cat ${cls}`, title: `${CATEGORY_INFO[category].name}${place && place <= 3 ? ` · อันดับ ${place}` : ''}` },
+            h('small', {}, CATEGORY_INFO[category].name), h('b', {}, formatPoints(row[category])),
+            place && place <= 3 ? h('span', { class: 'place' }, ['', '🥇 อันดับ 1', '🥈 อันดับ 2', '🥉 อันดับ 3'][place]) : null);
+        })),
+        h('div', { class: 'level' },
+          h('div', { class: 'level-label' }, h('span', {}, h('b', {}, `Level ${level}`), ` · ${formatPoints(row.points)} คะแนน`), h('span', {}, `${formatPoints(progress)} / 100 → ${getLevelIcon(level + 1)}`)),
+          h('div', { class: 'level-bar', role: 'progressbar', 'aria-label': `ความคืบหน้าสู่ Level ${level + 1}`, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': progress, 'aria-valuetext': `${formatPoints(progress)} จาก 100 คะแนน` },
+            h('span', { class: 'level-fill', style: `width:${progress}%` })),
+          h('div', { class: 'level-stages', 'aria-label': 'สัญลักษณ์ความคืบหน้าทุก 20 คะแนน' }, getProgressIcons().map((icon, index) =>
+            h('span', { class: `level-stage ${index < currentStage ? 'is-reached' : index === currentStage ? 'is-current' : ''}`, 'aria-hidden': 'true' }, icon)))),
+        h('div', { class: 'detail-foot' },
+          h('span', {}, gap != null && gap > 0 ? `ห่างจากอันดับก่อนหน้า ${formatPoints(Math.round(gap * 100) / 100)} คะแนน` : gap === 0 ? 'คะแนนเท่ากับอันดับก่อนหน้า' : '🏆 นำอยู่ในมุมมองนี้'),
+          h('a', { href: `/profile?user_id=${encodeURIComponent(row.user_id)}` }, '👤 ดูโปรไฟล์ →')));
+    }
+
+    function orderedRows(){
+      if(board.sort === 'points') return board.displayRows;
+      return [...board.rows].sort((a, b) => Number(b[board.sort]) - Number(a[board.sort]) || Number(b.points) - Number(a.points));
+    }
+
+    function render(){
+      const podium = $('podium'); const list = $('list');
+      const query = board.query.trim().toLowerCase();
+      if(!board.rows.length){
+        podium.replaceChildren();
+        list.replaceChildren(h('li', { class: 'empty-state' }, 'ยังไม่มีคะแนน'));
+        return;
+      }
+      const ordered = orderedRows();
+      const filtered = query ? ordered.filter((row) => String(row.display_name || '').toLowerCase().includes(query)) : ordered;
+      const showPodium = !query && filtered.length >= 3;
+      // แท่นรางวัลเรียงตามอันดับจริง (คะแนนรวม หรือคะแนนหมวดที่เลือก) ส่วนรายการด้านล่างยังใช้ลำดับไฟใน Top 5
+      const podiumRows = showPodium
+        ? (board.sort === 'points' ? [...board.rows].sort((a, b) => a.rank - b.rank).slice(0, 3) : filtered.slice(0, 3))
+        : [];
+      const podiumIds = new Set(podiumRows.map((row) => row.user_id));
+      const listRows = filtered.filter((row) => !podiumIds.has(row.user_id));
+
+      podium.replaceChildren(...podiumRows.map((row, index) => {
+        const { level } = getLevelProgress(row.points);
+        const value = h('span', { class: 'pod-value' });
+        const position = board.sort === 'points' ? row.rank : index + 1;
+        const pod = h('a', { class: `pod p${index + 1}${row.fires?.rank === true ? ' on-fire' : ''}`, href: `/profile?user_id=${encodeURIComponent(row.user_id)}`, 'aria-label': `${row.display_name} อันดับ ${position}${board.sort === 'points' ? '' : ` ${metricLabel()}`}` },
+          position === 1 ? h('span', { class: 'crown', 'aria-hidden': 'true' }, '👑') : null,
+          h('span', { class: 'pod-rank' }, rankBadge(position)),
+          avatarFor(row),
+          h('span', { class: 'pod-name' }, nameLine(row, level)),
+          value, h('small', {}, metricLabel()),
+          h('span', { class: 'titles' }, titleChips(row)));
+        pod.style.textDecoration = 'none'; pod.style.color = 'inherit';
+        countUp(value, metricOf(row));
+        return pod;
+      }));
+
+      const qualify = board.sort === 'points' && !query && Number.isFinite(board.qualifyingScore);
+      let dividerShown = false;
+      const items = [];
+      listRows.forEach((row, index) => {
+        const below = qualify && Number(row.points) < board.qualifyingScore;
+        if(below && !dividerShown){
+          dividerShown = true;
+          items.push(h('li', { class: 'divider', 'aria-label': 'เส้นผ่านเกณฑ์ 60%' }, `เส้นผ่านเกณฑ์ 60% · ${board.qualifyingScore.toFixed(1)}`));
+        }
+        const { level, progress } = getLevelProgress(row.points);
+        const prevRow = index > 0 ? listRows[index - 1] : (podiumRows[podiumRows.length - 1] || null);
+        const position = board.sort === 'points' ? row.rank : ordered.indexOf(row) + 1;
+        const open = board.open.has(row.user_id);
+        const value = h('span', {});
+        const detailWrap = h('div', {});
+        const li = h('li', { class: `row${open ? ' is-open' : ''}${below ? ' below' : ''}`, style: `animation-delay:${Math.min(index, 12) * 35}ms` },
+          h('button', { class: 'row-main', type: 'button', 'aria-expanded': open ? 'true' : 'false', onclick: () => {
+            const isOpen = li.classList.toggle('is-open');
+            li.querySelector('.row-main').setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            if(isOpen){ board.open.add(row.user_id); if(!detailWrap.firstChild) detailWrap.append(detailFor(row, prevRow)); }
+            else board.open.delete(row.user_id);
+          } },
+            h('span', { class: 'row-rank' }, position <= 3 && board.sort === 'points' ? rankBadge(position) : `#${position}`),
+            avatarFor(row),
+            h('span', { class: 'row-who' }, nameLine(row, level),
+              titleChips(row).length ? h('span', { class: 'titles' }, titleChips(row)) : null,
+              h('span', { class: 'row-bar', 'aria-hidden': 'true' }, h('i', { style: `width:${progress}%` }))),
+            h('span', { class: 'row-value' }, value, h('small', {}, board.sort === 'points' ? `Lv.${level}` : CATEGORY_INFO[board.sort].label)),
+            h('span', { class: 'chev', 'aria-hidden': 'true' }, '⌄')),
+          h('div', { class: 'row-detail' }, detailWrap));
+        if(open) detailWrap.append(detailFor(row, prevRow));
+        countUp(value, metricOf(row));
+        items.push(li);
+      });
+      if(!items.length) items.push(h('li', { class: 'empty-state' }, query ? `ไม่พบชื่อ “${board.query}”` : 'มีเพียง 3 อันดับแรก'));
+      list.replaceChildren(...items);
+      board.animated = true;
     }
 
     async function loadLeaderboard(){
-      tbody.innerHTML='';
-      qualificationEl.textContent = '';
-      const params = new URLSearchParams({ scope: 'cumulative', limit: 0 });
-      const [res, countdownRes] = await Promise.all([
-        fetch(`/top10?${params.toString()}`, { cache: 'no-store' }),
-        fetch('/countdown', { cache: 'no-store' })
-      ]);
-      if(!res.ok) throw new Error('โหลดอันดับไม่สำเร็จ');
-      const payload = await res.json();
+      const refresh = $('refresh');
+      refresh.classList.add('is-loading');
       try {
-        if(!countdownRes.ok) throw new Error('โหลด Countdown ไม่สำเร็จ');
-        renderCountdown(await countdownRes.json());
-      } catch (error) {
-        console.error('Countdown load error:', error);
-        renderCountdownError();
-      }
-      const rows = payload.data || [];
-      if(!rows.length){
-        qualificationEl.textContent = 'คะแนนขั้นต่ำผ่านเกณฑ์: —';
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td colspan="8" class="empty-state">ยังไม่มีคะแนน</td>`;
-        tbody.appendChild(tr);
-        return;
-      }
-      const topScore = Number(rows[0].points);
-      const qualifyingScore = Number.isFinite(topScore)
-        ? (topScore * 0.6).toFixed(1)
-        : '—';
-      qualificationEl.innerHTML = `คะแนนขั้นต่ำผ่านเกณฑ์ (60% ของอันดับ 1): <strong>${qualifyingScore}</strong> คะแนน`;
-      const categories = ['s1', 's2', 's3', 's4'];
-      const categoryTitles = {
-        s1: 'Sales Star',
-        s2: 'Team Builder',
-        s3: 'Pin Champion',
-        s4: 'Growth Champion'
-      };
-      const categoryScores = Object.fromEntries(categories.map((category) => {
-        const scores = rows.map((row) => Number(row[category])).filter((score) => Number.isFinite(score) && score > 0);
-        return [category, scores];
-      }));
-      const topFive = rows.slice(0, 5);
-      const belowTopFive = rows.slice(5);
-      const topFiveWithFire = topFive
-        .filter((row) => row.fires?.rank === true)
-        .sort((a, b) => Number(b.points) - Number(a.points));
-      const displayRows = [
-        ...topFiveWithFire,
-        ...topFive.filter((row) => row.fires?.rank !== true),
-        ...belowTopFive.filter((row) => row.fires?.rank === true),
-        ...belowTopFive.filter((row) => row.fires?.rank !== true)
-      ];
-      displayRows.forEach((r)=>{
-        const rank = r.rank;
-        const cls = rank===1? 'rank-1' : rank===2? 'rank-2' : rank===3? 'rank-3' : 'rank-n';
-        const label = rank===1? '🥇 1' : rank===2? '🥈 2' : rank===3? '🥉 3' : String(rank);
-        const { level, progress: levelProgress } = getLevelProgress(r.points);
-        const categoryCell = (category, label, title) => {
-          const score = Number(r[category]);
-          const place = score > 0
-            ? categoryScores[category].filter((otherScore) => otherScore > score).length + 1
-            : 0;
-          const placeClass = place === 1 ? 'category-leader'
-            : place === 2 ? 'category-runner-up'
-              : place === 3 ? 'category-third'
-                : '';
-          const placeTitle = place === 1 ? ' · อันดับ 1'
-            : place === 2 ? ' · อันดับ 2'
-              : place === 3 ? ' · อันดับ 3'
-                : '';
-          return `<td class="category-points${placeClass ? ` ${placeClass}` : ''}" data-label="${label}" title="${title}${placeTitle}">${formatPoints(r[category])}</td>`;
-        };
-        const titles = categories
-          .filter((category) => Number(r[category]) > 0
-            && categoryScores[category].filter((score) => score > Number(r[category])).length === 0)
-          .map((category) => categoryTitles[category]);
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="rank" data-label="อันดับ"><span class="badge ${cls}">${label}</span></td>
-          <td class="name"></td>
-          ${categoryCell('s1', 'S1', 'S1 สินค้า')}
-          ${categoryCell('s2', 'S2', 'S2 คน')}
-          ${categoryCell('s3', 'S3', 'S3 ความสำเร็จ')}
-          ${categoryCell('s4', 'S4', 'S4 พัฒนา')}
-          <td class="level-cell" data-label="Level">
-            <div class="level-label"><span>${formatPoints(levelProgress)} / 100 → ${getLevelIcon(level + 1)}</span></div>
-            <div class="level-bar" role="progressbar" aria-label="ความคืบหน้าสู่ Level ${level + 1}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${levelProgress}" aria-valuetext="${formatPoints(levelProgress)} จาก 100 คะแนน"><span class="level-fill" style="width:${levelProgress}%"></span></div>
-            <div class="level-stages" aria-label="สัญลักษณ์ความคืบหน้าทุก 20 คะแนน">${renderLevelStages(levelProgress)}</div>
-          </td>
-          <td class="points" data-label="คะแนนรวม">${formatPoints(r.points)}</td>
-        `;
-        const nameCell = tr.querySelector('.name');
-        const memberCard = document.createElement('div');
-        memberCard.className = 'member-card';
-        const avatar = document.createElement('span');
-        avatar.className = 'member-avatar';
-        const avatarFallback = document.createElement('span');
-        avatarFallback.setAttribute('aria-hidden', 'true');
-        avatarFallback.textContent = Array.from(String(r.display_name || 'สมาชิก').trim())[0] || '👤';
-        const avatarImage = document.createElement('img');
-        avatarImage.alt = '';
-        avatarImage.loading = 'lazy';
-        avatarImage.referrerPolicy = 'no-referrer';
-        avatarImage.src = `/profile/picture?user_id=${encodeURIComponent(r.user_id)}`;
-        avatarImage.addEventListener('error', () => avatarImage.remove());
-        avatar.append(avatarFallback, avatarImage);
-        const memberCopy = document.createElement('span');
-        memberCopy.className = 'member-card-copy';
-        const memberName = document.createElement('a');
-        memberName.className = 'member-name-link';
-        memberName.href = `/profile?user_id=${encodeURIComponent(r.user_id)}`;
-        memberName.textContent = r.display_name || 'สมาชิก';
-        if(r.fires?.rank === true){
-          const rankFire = document.createElement('span');
-          rankFire.className = 'rank-fire';
-          rankFire.setAttribute('aria-label', 'ไฟครบทั้ง 4S ต่อเนื่อง');
-          rankFire.textContent = '🔥';
-          memberName.insertBefore(rankFire, memberName.firstChild);
+        const params = new URLSearchParams({ scope: 'cumulative', limit: 0 });
+        const [res, countdownRes] = await Promise.all([
+          fetch(`/top10?${params.toString()}`, { cache: 'no-store' }),
+          fetch('/countdown', { cache: 'no-store' })
+        ]);
+        if(!res.ok) throw new Error('โหลดอันดับไม่สำเร็จ');
+        const payload = await res.json();
+        try {
+          if(!countdownRes.ok) throw new Error('โหลด Countdown ไม่สำเร็จ');
+          renderCountdown(await countdownRes.json());
+        } catch (error) {
+          console.error('Countdown load error:', error);
+          renderCountdownError();
         }
-        const memberLevelIcon = document.createElement('span');
-        memberLevelIcon.className = 'member-level-icon';
-        memberLevelIcon.setAttribute('aria-label', `Level ${level}`);
-        memberLevelIcon.textContent = getLevelIcon(level);
-        memberName.appendChild(memberLevelIcon);
-        const memberSummary = document.createElement('small');
-        memberSummary.textContent = `Level ${level} · ${formatPoints(r.points)} คะแนน`;
-        memberCopy.append(memberName, memberSummary);
-        titles.forEach((title) => {
-          const titleBadge = document.createElement('span');
-          titleBadge.className = 'category-title';
-          titleBadge.textContent = title;
-          memberCopy.appendChild(titleBadge);
-        });
-        memberCard.append(avatar, memberCopy);
-        nameCell.appendChild(memberCard);
-        tbody.appendChild(tr);
-      });
+        const rows = payload.data || [];
+        board.rows = rows;
+        if(!rows.length){
+          qualificationEl.textContent = 'คะแนนขั้นต่ำผ่านเกณฑ์: —';
+          board.qualifyingScore = null;
+          render();
+          return;
+        }
+        const topScore = Math.max(...rows.map((row) => Number(row.points) || 0));
+        board.qualifyingScore = Number.isFinite(topScore) ? topScore * 0.6 : null;
+        qualificationEl.replaceChildren('🎯 คะแนนขั้นต่ำผ่านเกณฑ์ (60% ของคะแนนสูงสุด):', h('strong', {}, board.qualifyingScore != null ? board.qualifyingScore.toFixed(1) : '—'), 'คะแนน');
+        if(rows.some((row) => row.businessOwner?.firstCircle)){
+          qualificationEl.append(h('span', { class: 'circle-note' }, '👑 First Circle เดือนนี้ (ABO ≥ 4 และ M ≥ 5) ขึ้นอันดับ 1 ทันที'));
+        }
+        board.categoryScores = Object.fromEntries(CATEGORIES.map((category) => [category,
+          rows.map((row) => Number(row[category])).filter((score) => Number.isFinite(score) && score > 0)]));
+        // First Circle ของเดือน (ABO ≥ 4 และ M ≥ 5) อยู่บนสุดเสมอ
+        // จากนั้นผู้ที่มีไฟใน Top 5 แสดงก่อน (เรียงตามคะแนนรวม) แต่เลขอันดับยังคงเดิม
+        const circle = rows.filter((row) => row.businessOwner?.firstCircle);
+        const rest = rows.filter((row) => !row.businessOwner?.firstCircle);
+        const topFive = rest.slice(0, 5);
+        const belowTopFive = rest.slice(5);
+        board.displayRows = [
+          ...circle,
+          ...topFive.filter((row) => row.fires?.rank === true).sort((a, b) => Number(b.points) - Number(a.points)),
+          ...topFive.filter((row) => row.fires?.rank !== true),
+          ...belowTopFive.filter((row) => row.fires?.rank === true),
+          ...belowTopFive.filter((row) => row.fires?.rank !== true)
+        ];
+        render();
+      } catch(error) {
+        console.error(error);
+        $('list').replaceChildren(h('li', { class: 'empty-state' }, error.message || 'โหลดอันดับไม่สำเร็จ'));
+      } finally {
+        refresh.classList.remove('is-loading');
+      }
     }
+
+    document.querySelectorAll('.sort button').forEach((button) => button.addEventListener('click', () => {
+      board.sort = button.dataset.sort;
+      document.querySelectorAll('.sort button').forEach((b) => b.setAttribute('aria-pressed', b === button ? 'true' : 'false'));
+      board.animated = false;
+      render();
+    }));
+    let searchTimer;
+    $('search').addEventListener('input', (event) => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { board.query = event.target.value; board.animated = true; render(); }, 120);
+    });
+    $('refresh').addEventListener('click', () => { board.animated = false; loadLeaderboard(); });
 
     loadLeaderboard();
   </script>
+  <script src="/static/music.js" defer></script>
 </body>
 </html>

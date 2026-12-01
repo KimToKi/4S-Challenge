@@ -149,6 +149,13 @@ async function ensureEventsPointsNumeric() {
         PRIMARY KEY (chat_id, date_key)
       );
     `);
+    await ensureTable('todo_plans', `
+      CREATE TABLE IF NOT EXISTS public.todo_plans (
+        user_id TEXT PRIMARY KEY,
+        plan TEXT NOT NULL,
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `);
     await ensurePendingMetadataColumn();
     await ensureEventsPointsNumeric();
   } catch (err) {

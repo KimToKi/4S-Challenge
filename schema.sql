@@ -25,3 +25,9 @@ CREATE TABLE IF NOT EXISTS daily_announcements (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   PRIMARY KEY (chat_id, date_key)
 );
+
+CREATE TABLE IF NOT EXISTS todo_plans (
+  user_id TEXT PRIMARY KEY,
+  plan TEXT NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);

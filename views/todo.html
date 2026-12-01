@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0c0a08">
+  <title>4S to Silver Challenge — To Do List</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/static/theme.css">
+  <style>
+    .wrap{width:min(760px,100% - 32px);padding-bottom:140px}
+    .hello{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px}
+    .hello h1{font-size:clamp(22px,4.4vw,30px)}
+    .hello .sub{margin-top:4px}
+    .ring{--p:0;position:relative;display:grid;place-items:center;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),#2a241d 0);transition:--p .6s}
+    .ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#15110e}
+    .ring span{position:relative;display:grid;text-align:center;line-height:1.1}
+    .ring strong{font-size:22px;font-weight:850;color:var(--gold-2);font-variant-numeric:tabular-nums}
+    .ring small{font-size:10px;color:var(--muted)}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid #ffffff14;border-radius:999px;background:#0c0a0880;color:var(--ink-2);font-size:12px;font-weight:600}
+    .chip b{color:var(--gold-2);font-variant-numeric:tabular-nums}
+
+    .photo-alert{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:14px 16px;border:1px solid #ff948b55;border-radius:16px;background:linear-gradient(110deg,#a51e2b2e,#14110e 70%);font-size:13px;line-height:1.55}
+    .photo-alert strong{color:#ffc4bf}
+    .photo-alert .order{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+    .photo-alert .order span{padding:2px 9px;border-radius:999px;background:#0c0a08aa;border:1px solid #ff948b44;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+    .segmented{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:18px;padding:4px;border:1px solid var(--line);border-radius:14px;background:#0f0d0b}
+    .segmented button{min-height:42px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease)}
+    .segmented button[aria-pressed="true"]{background:linear-gradient(145deg,#ffe99b,#d8b44a);color:#241a08}
+
+    .timeline{position:relative;display:grid;gap:18px;margin-top:20px}
+    .slot{position:relative;padding-left:28px;animation:rise .45s var(--ease) both}
+    .slot::before{content:"";position:absolute;left:9px;top:30px;bottom:-18px;width:2px;background:linear-gradient(var(--line),transparent)}
+    .slot:last-child::before{display:none}
+    .slot-dot{position:absolute;left:0;top:8px;width:20px;height:20px;border:2px solid var(--line);border-radius:50%;background:#0f0d0b}
+    .slot.is-now .slot-dot{border-color:var(--gold);background:var(--gold);box-shadow:0 0 0 5px #d8b44a2a,0 0 18px #d8b44a88;animation:pulse 2s infinite}
+    .slot.is-past .slot-dot{border-color:#5a4a2e;background:#2a2111}
+    @keyframes pulse{50%{box-shadow:0 0 0 9px #d8b44a10,0 0 18px #d8b44a88}}
+    .slot-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+    .slot-head h2{margin:0;font-size:17px;font-weight:800}
+    .slot-time{padding:2px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+    .now-tag{padding:2px 9px;border-radius:999px;background:var(--gold);color:#241a08;font-size:11px;font-weight:800}
+    .slot-progress{margin-left:auto;color:var(--muted);font-size:12px}
+    .items{display:grid;gap:8px}
+    .item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--line-soft);border-radius:16px;background:linear-gradient(180deg,#1a1612,#14110e);transition:border-color .2s var(--ease),background .2s var(--ease),transform .15s var(--ease)}
+    .item.is-selected{border-color:var(--gold);background:linear-gradient(180deg,#2a2111,#16120e);box-shadow:0 0 0 1px #d8b44a33,0 10px 26px -14px #d8b44a66}
+    .item.is-done{opacity:.72}
+    .check{display:grid;place-items:center;width:30px;height:30px;margin-top:2px;border:2px solid #5a4a2e;border-radius:10px;background:#0f0d0b;color:transparent;font-size:16px;font-weight:900;cursor:pointer;transition:all .2s var(--ease)}
+    .check:hover{border-color:var(--gold)}
+    .item.is-selected .check{border-color:var(--gold);background:var(--gold);color:#241a08;transform:scale(1.05)}
+    .check:disabled{cursor:not-allowed;border-color:#3b342a;background:#1d1914;color:#7bd88f}
+    .item-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .cmd{padding:2px 8px;border:1px solid #d8b44a40;border-radius:8px;background:#211b12;color:#f6e7bf;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;font-weight:700}
+    .item-label{font-weight:700;color:var(--ink)}
+    .item-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+    .tag{padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid var(--line);color:var(--muted)}
+    .tag.pts{color:var(--gold-2);border-color:#d8b44a40}
+    .tag.photo{color:#ffb3ac;border-color:#ff948b44;background:#a51e2b1f}
+    .tag.done{color:#9be3a9;border-color:#7bd88f55;background:#1f4a2a33}
+    .tag.wait{color:#ffd28a;border-color:#ffb34755;background:#5a3a0a33}
+    .cat{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.05em}
+    .note-input{width:100%;margin-top:8px;min-height:40px;padding:8px 12px;border:1px solid #4a3c25;border-radius:10px;background:#0c0a08;color:var(--ink);font:inherit;font-size:13.5px}
+    .note-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px #d8b44a33}
+    .note-input[aria-invalid="true"]{border-color:#ff948b}
+    .preview-line{margin-top:6px;color:var(--muted);font-size:11.5px;font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+    .empty-slot{padding:14px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:13px;text-align:center}
+
+    .quick{margin-top:22px;padding:16px}
+    .quick h2{margin:0 0 10px;font-size:15px}
+    .quick-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 16px;border:1px solid #5a4a2e;border-radius:12px;background:#1d1914;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;transition:all .2s var(--ease)}
+    .btn:hover{border-color:var(--gold)}
+    .btn.primary{border:0;background:linear-gradient(145deg,#ffe99b,#d8b44a);color:#241a08;box-shadow:0 8px 22px -10px #d8b44a}
+    .btn.danger{color:#ffb3ac;border-color:#71333a;background:#2b1718}
+    .btn.ghost{background:transparent}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .btn.sm{min-height:36px;padding:6px 10px;font-size:13px;border-radius:10px}
+
+    .actionbar{position:fixed;left:0;right:0;bottom:0;z-index:55;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,transparent,#0c0a08 30%);pointer-events:none}
+    .actionbar-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(760px,100%);margin:0 auto;padding:10px 10px 10px 18px;border:1px solid #d8b44a66;border-radius:18px;background:#1a1510f2;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 18px 40px -12px #000;pointer-events:auto;animation:rise .3s var(--ease) both}
+    .actionbar-inner span{color:var(--ink-2);font-size:14px}
+    .actionbar-inner b{color:var(--gold-2)}
+
+    .sheet{position:fixed;inset:0;z-index:120;display:grid;align-items:end;justify-items:center;background:#000a;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fadeIn .2s ease both}
+    .sheet-card{width:min(560px,100%);max-height:88vh;overflow:auto;padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));border:1px solid var(--line-gold);border-bottom:0;border-radius:24px 24px 0 0;background:linear-gradient(180deg,#1f1813,#120f0c);animation:slideUp .35s var(--ease) both}
+    .sheet-card h2{margin:0 0 4px;font-size:20px}
+    .sheet-card .muted{color:var(--muted);font-size:13px;margin:0 0 14px}
+    .sheet-list{display:grid;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+    .sheet-list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line-soft);border-radius:12px;background:#0f0d0b;font-size:13.5px}
+    .sheet-list code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#f6e7bf;overflow-wrap:anywhere}
+    .sheet-list small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+    .sheet-actions{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+    @keyframes fadeIn{from{opacity:0}}
+    @keyframes slideUp{from{transform:translateY(40px);opacity:0}}
+    @media(min-width:761px){.sheet{align-items:center}.sheet-card{border-radius:24px;border-bottom:1px solid var(--line-gold)}}
+
+    /* plan editor */
+    .editor{display:grid;gap:14px;margin-top:20px}
+    .edit-slot{padding:16px;animation:rise .35s var(--ease) both}
+    .edit-slot-head{display:grid;grid-template-columns:64px minmax(0,1fr) 140px auto;gap:8px;align-items:center}
+    .edit-slot-head select,.edit-slot-head input{min-height:42px;width:100%;padding:8px 10px;border:1px solid #5a4a2e;border-radius:10px;background:#0f0d0b;color:var(--ink);font:inherit;font-size:14px}
+    .edit-slot-head select{padding-right:8px;background-image:none;text-align:center;font-size:18px}
+    .edit-items{display:grid;gap:8px;margin-top:12px}
+    .edit-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line-soft);border-radius:12px;background:#0f0d0b}
+    .edit-item .note-input{margin-top:6px;min-height:36px;font-size:13px}
+    .edit-tools{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+    .icon-btn{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:#1d1914;color:var(--ink-2);font-size:15px;cursor:pointer}
+    .icon-btn:hover{border-color:var(--gold)}
+    .icon-btn.del:hover{border-color:#ff948b;color:#ffb3ac}
+    .move-select{min-height:36px;max-width:130px;padding:4px 28px 4px 8px;font-size:12px;background-position:right 8px center}
+    .edit-footer{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .picker{display:grid;gap:14px}
+    .picker-group h3{margin:0 0 8px;font-size:13px;color:var(--gold-2);letter-spacing:.05em}
+    .picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+    .pick{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0f0d0b;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:all .2s var(--ease)}
+    .pick:hover{border-color:var(--gold);background:#1d1914}
+    .pick small{color:var(--muted);font-size:11.5px}
+
+    .gate{margin-top:22px;padding:28px 22px;text-align:center}
+    .gate .big{font-size:46px}
+    .gate h2{margin:8px 0 6px}
+    .gate p{color:var(--muted);margin:0 0 16px;line-height:1.6}
+    .toast{position:fixed;left:50%;bottom:calc(var(--tabbar-h) + 90px);z-index:130;transform:translateX(-50%);padding:10px 18px;border:1px solid #d8b44a66;border-radius:999px;background:#1f1813f2;color:var(--ink);font-size:14px;font-weight:600;box-shadow:0 10px 30px #000a;animation:rise .3s var(--ease) both}
+    .skeleton{height:84px;border-radius:16px;background:linear-gradient(90deg,#16130f,#221c16,#16130f);background-size:200% 100%;animation:shimmer 1.2s infinite}
+    @keyframes shimmer{to{background-position:-200% 0}}
+
+    @media(max-width:760px){
+      .wrap{width:calc(100% - 24px)}
+      .actionbar{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px));padding-bottom:10px}
+      .ring{width:78px;height:78px}
+      .ring strong{font-size:19px}
+      .edit-slot-head{grid-template-columns:52px minmax(0,1fr) 128px;}
+      .edit-slot-head .icon-btn{grid-column:3;justify-self:end}
+      .edit-item{grid-template-columns:1fr}
+      .edit-tools{justify-content:flex-start}
+      .toast{bottom:calc(var(--tabbar-h) + 100px)}
+    }
+
+    /* ===== Level theme (เหมือนหน้า Profile) ===== */
+    @property --p{syntax:'<number>';inherits:true;initial-value:0}
+    body{background:radial-gradient(1000px 600px at 5% -15%,var(--level-glow) 0,transparent 58%),radial-gradient(800px 500px at 100% -20%,var(--level-soft) 0,transparent 55%),radial-gradient(1100px 700px at -10% 30%,#68151e40 0,transparent 60%),var(--bg);background-attachment:fixed;transition:background .6s ease}
+    .page-hero{border-color:color-mix(in srgb,var(--level-accent) 55%,transparent);background:radial-gradient(500px 260px at 100% 0%,var(--level-glow),transparent 70%),linear-gradient(125deg,#171411 0%,#1f1613 55%,#2a1a18 100%);transition:border-color .6s ease}
+    .page-hero .eyebrow{border-color:color-mix(in srgb,var(--level-accent) 45%,transparent);background:var(--level-soft);color:var(--level-accent)}
+    .ring{background:conic-gradient(var(--level-accent) calc(var(--p)*1%),#2a241d 0);transition:--p 1s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 26px var(--level-glow)}
+    .ring strong{color:var(--level-accent)}
+    .chip b{color:var(--level-accent)}
+    .segmented button[aria-pressed="true"]{background:linear-gradient(145deg,#fff8,var(--level-accent));color:#14110e}
+    .slot.is-now .slot-dot{border-color:var(--level-accent);background:var(--level-accent);box-shadow:0 0 0 5px var(--level-soft),0 0 18px var(--level-glow)}
+    .now-tag{background:var(--level-accent);color:#14110e}
+    .item.is-selected{border-color:var(--level-accent);background:linear-gradient(180deg,color-mix(in srgb,var(--level-accent) 12%,#16120e),#16120e);box-shadow:0 0 0 1px var(--level-soft),0 10px 26px -14px var(--level-glow)}
+    .check:hover{border-color:var(--level-accent)}
+    .item.is-selected .check{border-color:var(--level-accent);background:var(--level-accent);color:#14110e}
+    .note-input:focus{border-color:var(--level-accent);box-shadow:0 0 0 3px var(--level-soft)}
+    .actionbar-inner{border-color:color-mix(in srgb,var(--level-accent) 60%,transparent);box-shadow:0 18px 40px -12px #000,0 0 30px var(--level-glow)}
+    .actionbar-inner b{color:var(--level-accent)}
+    .btn.primary{background:linear-gradient(145deg,#fffbe8,var(--level-accent));color:#14110e;box-shadow:0 8px 22px -10px var(--level-accent)}
+    .level-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin-top:14px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--level-accent) 35%,transparent);border-radius:14px;background:#0c0a0899}
+    .level-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border:1px solid var(--level-accent);border-radius:999px;background:var(--level-soft);color:var(--level-accent);font-weight:850;font-size:13.5px;white-space:nowrap}
+    .lv-track{height:8px;border-radius:99px;background:#2a241d;overflow:hidden}
+    .lv-track i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--level-accent),#fff);box-shadow:0 0 10px var(--level-glow);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+    .level-row small{color:var(--muted);font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+    /* ===== Animations ===== */
+    .items .item{animation:itemIn .45s var(--ease) both;animation-delay:calc(var(--i,0) * 55ms + 80ms)}
+    @keyframes itemIn{from{opacity:0;transform:translateX(-10px)}}
+    @media(hover:hover){.item:not(.is-done):hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--level-accent) 40%,var(--line-soft))}}
+    .check{position:relative}
+    .check.pop{animation:checkPop .42s cubic-bezier(.2,1.6,.4,1)}
+    @keyframes checkPop{40%{transform:scale(1.28) rotate(-8deg)}}
+    .burst{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--level-accent);pointer-events:none;animation:burst .55s ease-out forwards}
+    @keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+    .item.just-sent{animation:sentGlow 1.4s ease both}
+    @keyframes sentGlow{0%{box-shadow:0 0 0 0 var(--level-glow)}30%{box-shadow:0 0 0 6px var(--level-soft),0 0 30px var(--level-glow)}100%{box-shadow:none}}
+    .tag.done{animation:tagIn .5s cubic-bezier(.2,1.6,.4,1) both}
+    @keyframes tagIn{from{transform:scale(.4);opacity:0}}
+    #today-view:not([hidden]),#plan-view:not([hidden]){animation:viewIn .35s var(--ease) both}
+    @keyframes viewIn{from{opacity:0;transform:translateY(8px)}}
+    .actionbar-inner{animation:barIn .4s cubic-bezier(.2,1.3,.4,1) both}
+    @keyframes barIn{from{transform:translateY(30px);opacity:0}}
+    .actionbar-inner b{display:inline-block}
+    .actionbar-inner b.bump{animation:checkPop .35s cubic-bezier(.2,1.6,.4,1)}
+    .ring.pulse{animation:ringPulse .8s ease}
+    @keyframes ringPulse{40%{transform:scale(1.08);box-shadow:0 0 40px var(--level-glow)}}
+    .slot-head h2{transition:color .3s}
+    .slot.is-now .slot-head h2{color:var(--level-accent)}
+    .lvup{position:fixed;inset:0;z-index:140;display:grid;place-items:center;padding:20px;background:#000b;animation:fadeIn .3s ease both}
+    .lvup-card{width:min(380px,100%);padding:30px 22px 22px;border:1px solid var(--level-accent);border-radius:26px;background:radial-gradient(360px 220px at 50% 0%,var(--level-glow),transparent 70%),#15110e;text-align:center;box-shadow:0 0 60px var(--level-glow);animation:lvPop .6s cubic-bezier(.2,1.4,.4,1) both}
+    .lvup-card .big{font-size:64px;animation:float 2.4s ease-in-out infinite}
+    .lvup-card p{margin:6px 0;color:var(--level-accent);font-weight:900;letter-spacing:.18em;font-size:13px}
+    .lvup-card h2{margin:4px 0 16px;font-size:26px}
+    @keyframes lvPop{from{transform:scale(.6);opacity:0}}
+    @keyframes float{50%{transform:translateY(-6px)}}
+    @media(max-width:760px){.level-row{grid-template-columns:auto minmax(0,1fr);}.level-row small{grid-column:1/-1}}
+  </style>
+</head>
+<body>
+  <header class="topnav">
+    <div class="topnav-inner">
+      <a class="topnav-brand" href="/" aria-label="4S to Silver Challenge หน้าแรก">
+        <span class="nav-mark" aria-hidden="true">4S</span>
+        <span class="topnav-title"><strong>4S to Silver</strong><small>Challenge</small></span>
+      </a>
+      <nav class="topnav-links" aria-label="เมนูหลัก">
+        <a href="/" title="ดูอันดับคะแนนทุกคน"><span class="nav-ico" aria-hidden="true">🏆</span><span>Rank</span></a>
+        <a href="/missions" title="ดูภารกิจประจำเดือน"><span class="nav-ico" aria-hidden="true">💎</span><span>Missions</span></a>
+        <a href="/profile" title="ดูโปรไฟล์และคำสั่งวันนี้"><span class="nav-ico" aria-hidden="true">👤</span><span>Profile</span></a>
+        <a href="/todo" title="To Do List กดคำสั่งเช็คลิสต์" aria-current="page"><span class="nav-ico" aria-hidden="true">✅</span><span>To Do</span></a>
+        <a href="/rules" title="กติกาและคะแนน"><span class="nav-ico" aria-hidden="true">📜</span><span>Rules</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <header class="page-hero rise">
+      <div class="hello">
+        <div>
+          <p class="eyebrow">✅ To Do List</p>
+          <h1 id="hello-title">เช็คลิสต์วันนี้</h1>
+          <p class="sub" id="hello-sub">กดเลือกคำสั่ง พิมพ์ข้อความต่อท้าย แล้วส่งเข้ากลุ่มเป็นข้อความเดียว ไม่ต้องพิมพ์คำสั่งเอง</p>
+        </div>
+        <div class="ring" id="ring" role="img" aria-label="ความคืบหน้าแผนวันนี้"><span><strong id="ring-value">0/0</strong><small>ทำแล้ววันนี้</small></span></div>
+      </div>
+      <div class="level-row" id="level-row" hidden>
+        <span class="level-badge" id="level-badge">🌱 Level 0</span>
+        <span class="lv-track" role="progressbar" aria-label="ความคืบหน้าสู่ Level ถัดไป" aria-valuemin="0" aria-valuemax="100" id="lv-track"><i id="lv-fill"></i></span>
+        <small id="lv-caption"></small>
+      </div>
+      <div class="chips" id="chips" hidden>
+        <span class="chip">📅 <span id="chip-date"></span></span>
+        <span class="chip">⭐ วันนี้ <b id="chip-points">0</b> คะแนน</span>
+      </div>
+    </header>
+
+    <div id="gate" hidden></div>
+    <div id="app" hidden>
+      <div id="photo-alert"></div>
+      <div class="segmented" role="group" aria-label="โหมด">
+        <button type="button" id="mode-today" aria-pressed="true">📋 วันนี้</button>
+        <button type="button" id="mode-plan" aria-pressed="false">🗓️ จัดแผน</button>
+      </div>
+      <section id="today-view" aria-label="เช็คลิสต์วันนี้">
+        <div id="timeline" class="timeline"></div>
+        <section class="quick panel" aria-labelledby="quick-title">
+          <h2 id="quick-title">⚡ ส่งคำสั่งนอกแผน</h2>
+          <div class="quick-row">
+            <select id="quick-select" aria-label="เลือกคำสั่งนอกแผน"></select>
+            <button type="button" class="btn" id="quick-add">+ เพิ่ม</button>
+          </div>
+          <div id="quick-items" class="items" style="margin-top:10px"></div>
+        </section>
+      </section>
+      <section id="plan-view" aria-label="จัดแผนเช็คลิสต์" hidden>
+        <p class="status" style="margin-top:16px">จัดว่าคำสั่งไหนอยู่ช่วงเวลาไหนของวัน ใส่ข้อความต่อท้ายไว้ล่วงหน้าได้ (แก้ได้อีกตอนส่ง) แล้วกดบันทึกแผน</p>
+        <div id="editor" class="editor"></div>
+        <div class="edit-footer">
+          <button type="button" class="btn" id="add-slot">+ เพิ่มช่วงเวลา</button>
+          <button type="button" class="btn ghost" id="reset-plan">↺ ใช้แผนตัวอย่าง</button>
+        </div>
+      </section>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </main>
+
+  <div class="actionbar" id="actionbar" hidden>
+    <div class="actionbar-inner">
+      <span id="actionbar-text"></span>
+      <button type="button" class="btn primary" id="actionbar-btn"></button>
+    </div>
+  </div>
+  <div id="sheet-root"></div>
+
+  <script>
+    const state = {
+      token: null, liff: null, catalog: [], byCommand: new Map(), plan: null, savedPlanJson: '',
+      today: { done: {}, pendingPhotos: [], todayPoints: 0, date: '' }, user: null,
+      mode: 'today', selected: new Set(), drafts: new Map(), quick: [], submitting: false
+    };
+    const $ = (id) => document.getElementById(id);
+    const SLOT_ICONS = ['🌅', '☀️', '🌤️', '🌇', '🌙', '🕒', '🏃', '📞', '📚', '💼', '☕', '🔥'];
+    const CAT_ORDER = { S1: 'S1 · สินค้า', S2: 'S2 · คน', S3: 'S3 · ความสำเร็จ', S4: 'S4 · พัฒนา' };
+
+    function h(tag, attrs = {}, ...children){
+      const el = document.createElement(tag);
+      for(const [key, value] of Object.entries(attrs || {})){
+        if(value === false || value == null) continue;
+        if(key === 'class') el.className = value;
+        else if(key.startsWith('on')) el.addEventListener(key.slice(2), value);
+        else if(key === 'text') el.textContent = value;
+        else el.setAttribute(key, value === true ? '' : value);
+      }
+      for(const child of children.flat()){
+        if(child == null || child === false) continue;
+        el.append(child instanceof Node ? child : document.createTextNode(String(child)));
+      }
+      return el;
+    }
+    const uid = () => Math.random().toString(36).slice(2, 10);
+    function toast(message){
+      const el = h('div', { class: 'toast', role: 'status' }, message);
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+    function setStatus(message, isError = false){
+      $('status').textContent = message || '';
+      $('status').classList.toggle('error', isError);
+    }
+
+    // ---------- API ----------
+    async function api(path, options = {}){
+      const response = await fetch(path, {
+        ...options,
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.token}`, ...(options.headers || {}) }
+      });
+      const payload = await response.json().catch(() => ({}));
+      if(response.status === 401 && state.liff){
+        state.liff.logout();
+        state.liff.login({ redirectUri: location.href });
+        throw new Error('กำลังเข้าสู่ระบบใหม่...');
+      }
+      if(!response.ok) throw new Error(payload.error || 'เกิดข้อผิดพลาด');
+      return payload;
+    }
+
+    function loadScript(src){
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src; script.onload = resolve; script.onerror = () => reject(new Error('โหลด LINE SDK ไม่สำเร็จ'));
+        document.head.appendChild(script);
+      });
+    }
+
+    function showGate(icon, title, text, action){
+      $('app').hidden = true;
+      const gate = $('gate');
+      gate.replaceChildren(h('section', { class: 'gate panel' },
+        h('div', { class: 'big', 'aria-hidden': 'true' }, icon), h('h2', {}, title), h('p', {}, text), action || null));
+      gate.hidden = false;
+    }
+
+    async function boot(){
+      setStatus('กำลังโหลด...');
+      $('timeline').replaceChildren(h('div', { class: 'skeleton' }), h('div', { class: 'skeleton' }));
+      try {
+        const config = await fetch('/todo/config', { cache: 'no-store' }).then((r) => r.json());
+        state.catalog = config.catalog || [];
+        state.limits = config.limits || { maxSubmitItems: 10, maxSlots: 8, maxItemsPerSlot: 20 };
+        state.byCommand = new Map(state.catalog.map((item) => [item.command, item]));
+        if(config.liffId === 'preview-mode'){
+          state.token = 'preview';
+        }else if(!config.liffId){
+          showGate('🛠️', 'ยังไม่ได้เปิดใช้ To Do List', 'ผู้ดูแลระบบต้องตั้งค่า LINE Login (LIFF) ก่อน จึงจะกดส่งคำสั่งจากหน้านี้ได้ ระหว่างนี้พิมพ์คำสั่งในกลุ่มได้ตามปกติ');
+          setStatus('');
+          return;
+        }else{
+          await loadScript('https://static.line-scdn.net/liff/edge/2/sdk.js');
+          await window.liff.init({ liffId: config.liffId });
+          state.liff = window.liff;
+          if(!state.liff.isLoggedIn()){
+            showGate('🔐', 'เข้าสู่ระบบด้วย LINE', 'เพื่อยืนยันว่าเป็นคุณ คะแนนจะถูกบันทึกในชื่อบัญชี LINE ของคุณเท่านั้น',
+              h('button', { class: 'btn primary', type: 'button', onclick: () => state.liff.login({ redirectUri: location.href }) }, 'เข้าสู่ระบบด้วย LINE'));
+            setStatus('');
+            return;
+          }
+          state.token = state.liff.getIDToken();
+        }
+        const data = await api('/todo/data');
+        state.user = data.user;
+        try { if(data.user?.userId) localStorage.setItem('myUserId', data.user.userId); } catch {}
+        state.plan = data.plan;
+        state.savedPlanJson = JSON.stringify(data.plan);
+        state.today = data.today;
+        applyLevel(data.level);
+        $('gate').hidden = true;
+        $('app').hidden = false;
+        $('chips').hidden = false;
+        setStatus(data.isDefault ? 'นี่คือแผนตัวอย่าง กด “จัดแผน” เพื่อออกแบบเช็คลิสต์ของคุณเอง' : '');
+        renderAll();
+      } catch(error) {
+        console.error(error);
+        showGate('⚠️', 'โหลด To Do List ไม่สำเร็จ', error.message || 'กรุณาลองใหม่อีกครั้ง',
+          h('button', { class: 'btn', type: 'button', onclick: () => location.reload() }, 'ลองใหม่'));
+        setStatus('');
+      }
+    }
+
+
+    // ===== Level theme =====
+    const LEVEL_RANKS = [
+      { tier: 'starter', icon: '🌱' }, { tier: 'bronze', icon: '🌿' }, { tier: 'silver', icon: '🌳' },
+      { tier: 'gold', icon: '🌋' }, { tier: 'diamond', icon: '💎' }, { tier: 'amethyst', icon: '🔮' },
+      { tier: 'mythic', icon: '🌌' }, { tier: 'immortal', icon: '⚡' }, { tier: 'legend', icon: '🐉' },
+      { tier: 'celestial', icon: '🌠' }, { tier: 'eternal', icon: '👑' }
+    ];
+    function applyLevel(levelInfo, { celebrate = false } = {}){
+      if(!levelInfo) return;
+      const points = Math.max(0, Number(levelInfo.points) || 0);
+      const level = Math.floor(points / 100);
+      const progress = Math.round((points - level * 100) * 100) / 100;
+      const rank = LEVEL_RANKS[level] || { tier: 'eternal', icon: LEVEL_RANKS[level % LEVEL_RANKS.length].icon };
+      document.documentElement.dataset.levelTier = rank.tier;
+      $('level-row').hidden = false;
+      $('level-badge').textContent = `${rank.icon} Level ${level}`;
+      requestAnimationFrame(() => { $('lv-fill').style.width = `${progress}%`; });
+      $('lv-track').setAttribute('aria-valuenow', String(progress));
+      $('lv-caption').textContent = `${progress} / 100 ถึง Level ${level + 1} · สะสมปีบัญชี ${levelInfo.fiscalYearLabel || ''} ${points} คะแนน`.replace('  ', ' ');
+      let last = null;
+      try { last = Number(localStorage.getItem('todoLastLevel')); localStorage.setItem('todoLastLevel', String(level)); } catch {}
+      if(celebrate && Number.isFinite(last) && level > last) showLevelUp(level, rank.icon);
+    }
+    function showLevelUp(level, icon){
+      const overlay = h('div', { class: 'lvup', role: 'dialog', 'aria-modal': 'true', onclick: (e) => { if(e.target === overlay) overlay.remove(); } },
+        h('div', { class: 'lvup-card' },
+          h('div', { class: 'big', 'aria-hidden': 'true' }, icon),
+          h('p', {}, 'LEVEL UP!'),
+          h('h2', {}, `ยินดีด้วย! ขึ้น Level ${level}`),
+          h('button', { class: 'btn primary', type: 'button', onclick: () => overlay.remove() }, 'ลุยต่อ 🚀')));
+      document.body.appendChild(overlay);
+    }
+    function burstAt(button){
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      button.classList.remove('pop'); void button.offsetWidth; button.classList.add('pop');
+      for(let i = 0; i < 8; i++){
+        const angle = (Math.PI * 2 * i) / 8;
+        const dot = h('span', { class: 'burst', 'aria-hidden': 'true' });
+        dot.style.setProperty('--dx', `${Math.cos(angle) * 22}px`);
+        dot.style.setProperty('--dy', `${Math.sin(angle) * 22}px`);
+        button.appendChild(dot);
+        setTimeout(() => dot.remove(), 600);
+      }
+    }
+
+    // ---------- Helpers ----------
+    const sortedSlots = () => [...(state.plan?.slots || [])].sort((a, b) => a.time.localeCompare(b.time));
+    function nowMinutes(){ const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+    const toMinutes = (time) => { const [hh, mm] = time.split(':').map(Number); return hh * 60 + mm; };
+    function currentSlotId(){
+      const slots = sortedSlots(); const now = nowMinutes(); let current = null;
+      for(const slot of slots){ if(toMinutes(slot.time) <= now) current = slot.id; }
+      return current;
+    }
+    function doneCount(command){ return Number(state.today.done?.[command] || 0); }
+    function waitingCount(command){ return (state.today.pendingPhotos || []).filter((c) => c === command).length; }
+    function isLocked(catalogItem){ return catalogItem.daily && (doneCount(catalogItem.command) > 0 || waitingCount(catalogItem.command) > 0); }
+    function draftText(key, fallback){ return state.drafts.has(key) ? state.drafts.get(key) : (fallback || ''); }
+    function textValid(catalogItem, text){
+      if(!catalogItem.input) return true;
+      if(catalogItem.input.required && !text.trim()) return false;
+      if(catalogItem.input.pattern && text.trim() && !new RegExp(catalogItem.input.pattern).test(text.trim())) return false;
+      return true;
+    }
+    function allTodayItems(){
+      const list = [];
+      for(const slot of sortedSlots()) for(const item of slot.items) list.push({ key: `${slot.id}:${item.id}`, item });
+      for(const item of state.quick) list.push({ key: `quick:${item.id}`, item });
+      return list;
+    }
+
+    // ---------- Today view ----------
+    function renderAll(){
+      renderHeader();
+      renderPhotoAlert();
+      renderTimeline();
+      renderQuick();
+      renderEditor();
+      renderActionBar();
+    }
+    function renderHeader(){
+      const name = state.user?.name ? `สวัสดี ${state.user.name} 👋` : 'เช็คลิสต์วันนี้';
+      $('hello-title').textContent = name;
+      $('chip-date').textContent = new Intl.DateTimeFormat('th-TH', { weekday: 'long', day: 'numeric', month: 'short' }).format(new Date());
+      $('chip-points').textContent = String(state.today.todayPoints ?? 0);
+      const planItems = sortedSlots().flatMap((slot) => slot.items);
+      const done = planItems.filter((item) => doneCount(item.command) > 0 || waitingCount(item.command) > 0).length;
+      $('ring-value').textContent = `${done}/${planItems.length}`;
+      const pct = planItems.length ? Math.round(done / planItems.length * 100) : 0;
+      $('ring').style.setProperty('--p', pct);
+      $('ring').setAttribute('aria-label', `ทำแล้ว ${done} จาก ${planItems.length} รายการในแผนวันนี้`);
+    }
+    function renderPhotoAlert(){
+      const pending = state.today.pendingPhotos || [];
+      $('photo-alert').replaceChildren(pending.length ? h('div', { class: 'photo-alert', role: 'note' },
+        h('span', { 'aria-hidden': 'true', style: 'font-size:22px' }, '📸'),
+        h('div', {},
+          h('strong', {}, `รอส่งรูปหลักฐานในกลุ่ม ${pending.length} รูป`),
+          h('div', {}, 'ส่งรูปในกลุ่ม LINE ทีละรูปตามลำดับนี้ ระบบจะจับคู่รูปกับคำสั่งให้อัตโนมัติ'),
+          h('div', { class: 'order' }, pending.map((command, index) => h('span', {}, `${index + 1}. ${command}`)))
+        )) : '');
+    }
+    function itemCard(key, item, { removable = false } = {}){
+      const catalogItem = state.byCommand.get(item.command);
+      if(!catalogItem) return null;
+      const locked = isLocked(catalogItem);
+      const selected = state.selected.has(key);
+      const text = draftText(key, item.text);
+      const valid = textValid(catalogItem, text);
+      const done = doneCount(item.command);
+      const waiting = waitingCount(item.command);
+      const preview = h('div', { class: 'preview-line' }, `ส่งเป็น: ${item.command}${text.trim() ? ` ${text.trim()}` : ''}`);
+      const input = h('input', {
+        class: 'note-input', type: 'text', maxlength: 200, value: text, disabled: locked,
+        placeholder: catalogItem.input?.placeholder || 'ข้อความต่อท้าย (ไม่บังคับ)',
+        'aria-label': `ข้อความต่อท้าย ${item.command}`, 'aria-invalid': selected && !valid ? 'true' : 'false',
+        oninput: (event) => {
+          state.drafts.set(key, event.target.value);
+          preview.textContent = `ส่งเป็น: ${item.command}${event.target.value.trim() ? ` ${event.target.value.trim()}` : ''}`;
+          if(event.target.value.trim() && !state.selected.has(key) && !locked){ state.selected.add(key); card.classList.add('is-selected'); renderActionBar(); }
+          event.target.setAttribute('aria-invalid', state.selected.has(key) && !textValid(catalogItem, event.target.value) ? 'true' : 'false');
+        }
+      });
+      const card = h('article', { class: `item${selected ? ' is-selected' : ''}${locked ? ' is-done' : ''}` },
+        h('button', {
+          class: 'check', type: 'button', disabled: locked, 'aria-pressed': selected ? 'true' : 'false',
+          'aria-label': locked ? `${item.command} ทำแล้ววันนี้` : `เลือก ${item.command}`,
+          onclick: () => {
+            if(state.selected.has(key)) state.selected.delete(key);
+            else{
+              if(state.selected.size >= state.limits.maxSubmitItems){ toast(`ส่งได้ครั้งละไม่เกิน ${state.limits.maxSubmitItems} รายการ`); return; }
+              state.selected.add(key);
+            }
+            card.classList.toggle('is-selected', state.selected.has(key));
+            if(state.selected.has(key)) burstAt(card.querySelector('.check'));
+            card.querySelector('.check').setAttribute('aria-pressed', state.selected.has(key) ? 'true' : 'false');
+            if(navigator.vibrate) navigator.vibrate(8);
+            renderActionBar();
+          }
+        }, locked ? '✓' : '✓'),
+        h('div', {},
+          h('div', { class: 'item-top' },
+            h('code', { class: 'cmd' }, item.command),
+            h('span', { class: 'item-label' }, catalogItem.label),
+            removable ? h('button', { class: 'icon-btn del', type: 'button', style: 'width:28px;height:28px;margin-left:auto', 'aria-label': 'ลบออก',
+              onclick: () => { state.quick = state.quick.filter((q) => q.id !== item.id); state.selected.delete(key); renderQuick(); renderActionBar(); } }, '✕') : null),
+          h('div', { class: 'item-meta' },
+            h('span', { class: 'cat' }, catalogItem.category),
+            h('span', { class: 'tag pts' }, catalogItem.points),
+            catalogItem.photo ? h('span', { class: 'tag photo' }, '📸 ต้องส่งรูปในกลุ่ม') : null,
+            catalogItem.daily ? h('span', { class: 'tag' }, 'วันละครั้ง') : null,
+            done ? h('span', { class: 'tag done' }, `✅ ทำแล้ว ${done > 1 ? `×${done}` : ''}`.trim()) : null,
+            waiting ? h('span', { class: 'tag wait' }, `⏳ รอรูป ${waiting > 1 ? `×${waiting}` : ''}`.trim()) : null),
+          input, preview)
+      );
+      return card;
+    }
+    function renderTimeline(){
+      const timeline = $('timeline');
+      const slots = sortedSlots();
+      const current = currentSlotId();
+      let passedCurrent = false;
+      timeline.replaceChildren(...(slots.length ? slots.map((slot, index) => {
+        const isNow = slot.id === current;
+        const isPast = !passedCurrent && !isNow && current !== null && toMinutes(slot.time) < toMinutes(slots.find((s) => s.id === current).time);
+        if(isNow) passedCurrent = true;
+        const finished = slot.items.filter((item) => doneCount(item.command) || waitingCount(item.command)).length;
+        return h('section', { class: `slot${isNow ? ' is-now' : ''}${isPast ? ' is-past' : ''}`, style: `animation-delay:${index * 60}ms`, 'aria-label': `${slot.label} ${slot.time}` },
+          h('span', { class: 'slot-dot', 'aria-hidden': 'true' }),
+          h('div', { class: 'slot-head' },
+            h('h2', {}, `${slot.icon} ${slot.label}`),
+            h('span', { class: 'slot-time' }, slot.time),
+            isNow ? h('span', { class: 'now-tag' }, 'ตอนนี้') : null,
+            h('span', { class: 'slot-progress' }, `${finished}/${slot.items.length}`)),
+          slot.items.length
+            ? h('div', { class: 'items' }, slot.items.map((item, i) => { const c = itemCard(`${slot.id}:${item.id}`, item); c?.style.setProperty('--i', i); return c; }))
+            : h('div', { class: 'empty-slot' }, 'ยังไม่มีคำสั่งในช่วงนี้ — ไปที่ “จัดแผน” เพื่อเพิ่ม'));
+      }) : [h('div', { class: 'empty-slot' }, 'ยังไม่มีแผน กด “จัดแผน” เพื่อเริ่มออกแบบ To Do List ของคุณ')]));
+    }
+    function fillCatalogSelect(select, placeholder){
+      select.replaceChildren(h('option', { value: '' }, placeholder));
+      for(const [cat, title] of Object.entries(CAT_ORDER)){
+        const group = h('optgroup', { label: title });
+        state.catalog.filter((item) => item.category === cat).forEach((item) => group.appendChild(h('option', { value: item.command }, `${item.command} · ${item.label}`)));
+        select.appendChild(group);
+      }
+    }
+    function renderQuick(){
+      if(!$('quick-select').options.length) fillCatalogSelect($('quick-select'), 'เลือกคำสั่ง...');
+      $('quick-items').replaceChildren(...state.quick.map((item) => itemCard(`quick:${item.id}`, item, { removable: true })));
+    }
+    $('quick-add').addEventListener('click', () => {
+      const command = $('quick-select').value;
+      if(!command) return;
+      const item = { id: uid(), command, text: '' };
+      state.quick.push(item);
+      const key = `quick:${item.id}`;
+      if(!isLocked(state.byCommand.get(command)) && state.selected.size < state.limits.maxSubmitItems) state.selected.add(key);
+      $('quick-select').value = '';
+      renderQuick(); renderActionBar();
+    });
+
+    // ---------- Action bar & submit ----------
+    function planDirty(){ return state.plan && JSON.stringify(state.plan) !== state.savedPlanJson; }
+    function renderActionBar(){
+      const bar = $('actionbar');
+      if(state.mode === 'plan'){
+        bar.hidden = !planDirty();
+        $('actionbar-text').innerHTML = '';
+        $('actionbar-text').append('มีการแก้ไขแผนที่ยังไม่บันทึก');
+        $('actionbar-btn').textContent = '💾 บันทึกแผน';
+        return;
+      }
+      const count = state.selected.size;
+      bar.hidden = count === 0;
+      const countEl = h('b', {}, String(count));
+      $('actionbar-text').replaceChildren('เลือกแล้ว ', countEl, ' รายการ');
+      if(count !== renderActionBar.last){ requestAnimationFrame(() => countEl.classList.add('bump')); renderActionBar.last = count; }
+      $('actionbar-btn').textContent = '📤 ส่งเข้ากลุ่ม';
+    }
+    function selectedEntries(){
+      return allTodayItems().filter(({ key }) => state.selected.has(key)).map(({ key, item }) => ({
+        key, command: item.command, text: draftText(key, item.text).trim(), catalogItem: state.byCommand.get(item.command)
+      }));
+    }
+    function closeSheet(){ $('sheet-root').replaceChildren(); }
+    function openSheet(...content){
+      const sheet = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', onclick: (event) => { if(event.target === sheet && !state.submitting) closeSheet(); } },
+        h('div', { class: 'sheet-card' }, ...content));
+      $('sheet-root').replaceChildren(sheet);
+      sheet.querySelector('button.primary, button')?.focus();
+    }
+    document.addEventListener('keydown', (event) => { if(event.key === 'Escape' && !state.submitting) closeSheet(); });
+
+    function confirmSubmit(){
+      const entries = selectedEntries();
+      const invalid = entries.filter((entry) => !textValid(entry.catalogItem, entry.text));
+      if(invalid.length){
+        toast(`กรอกข้อมูลให้ครบ: ${invalid.map((entry) => entry.command).join(', ')}`);
+        renderTimeline(); renderQuick();
+        return;
+      }
+      const photos = entries.filter((entry) => entry.catalogItem.photo);
+      openSheet(
+        h('h2', {}, '📤 ส่งเช็คลิสต์เข้ากลุ่ม'),
+        h('p', { class: 'muted' }, `รวม ${entries.length} คำสั่งเป็น 1 ข้อความส่งเข้ากลุ่มทันที`),
+        h('ol', { class: 'sheet-list' }, entries.map((entry) => h('li', {},
+          h('span', {}, entry.catalogItem.photo ? '📸' : '✅'),
+          h('div', {}, h('code', {}, `${entry.command}${entry.text ? ` ${entry.text}` : ''}`), h('small', {}, `${entry.catalogItem.label} · ${entry.catalogItem.points}`))))),
+        photos.length ? h('div', { class: 'photo-alert', style: 'margin:0 0 16px' }, h('span', {}, '📸'),
+          h('div', {}, h('strong', {}, `หลังส่ง อย่าลืมส่งรูปหลักฐานในกลุ่ม ${photos.length} รูป`), h('div', {}, 'คะแนนของคำสั่งที่มี 📸 จะบันทึกเมื่อส่งรูปครบ'))) : null,
+        h('div', { class: 'sheet-actions' },
+          h('button', { class: 'btn', type: 'button', onclick: closeSheet }, 'ยกเลิก'),
+          h('button', { class: 'btn primary', type: 'button', onclick: (event) => submit(entries, event.currentTarget) }, 'ยืนยันส่ง')));
+    }
+    async function submit(entries, button){
+      state.submitting = true;
+      button.disabled = true; button.textContent = 'กำลังส่ง...';
+      try {
+        const result = await api('/todo/submit', { method: 'POST', body: JSON.stringify({ items: entries.map(({ command, text }) => ({ command, text })) }) });
+        if(result.today) state.today = result.today;
+        if(result.level) applyLevel(result.level, { celebrate: true });
+        const okKeys = new Set();
+        result.results.forEach((r, index) => { if(r.status !== 'rejected') okKeys.add(entries[index].key); });
+        okKeys.forEach((key) => { state.selected.delete(key); state.drafts.delete(key); });
+        state.quick = state.quick.filter((item) => !okKeys.has(`quick:${item.id}`));
+        const icon = { recorded: '✅', queued: '📸', rejected: '⚠️' };
+        const queued = result.results.filter((r) => r.status === 'queued');
+        openSheet(
+          h('h2', {}, result.pushed ? '🎉 ส่งเข้ากลุ่มแล้ว' : 'ยังไม่ได้ส่ง'),
+          h('p', { class: 'muted' }, result.pushed ? 'สมาชิกในกลุ่มจะเห็นสรุปเป็นข้อความเดียว' : 'ไม่มีคำสั่งที่บันทึกได้ ลองตรวจสอบข้อความอีกครั้ง'),
+          h('ul', { class: 'sheet-list' }, result.results.map((r) => h('li', {},
+            h('span', {}, icon[r.status]),
+            h('div', {}, h('code', {}, `${r.command}${r.text ? ` ${r.text}` : ''}`), h('small', {}, r.message || ''))))),
+          queued.length ? h('div', { class: 'photo-alert', style: 'margin:0 0 16px' }, h('span', {}, '📸'),
+            h('div', {}, h('strong', {}, `ส่งรูปหลักฐานในกลุ่มตามลำดับ`), h('div', { class: 'order' }, (state.today.pendingPhotos || []).map((c, i) => h('span', {}, `${i + 1}. ${c}`))))) : null,
+          h('div', { class: 'sheet-actions', style: 'grid-template-columns:1fr' }, h('button', { class: 'btn primary', type: 'button', onclick: closeSheet }, 'เรียบร้อย')));
+        if(result.pushed) celebrate();
+        renderAll();
+        $('ring').classList.remove('pulse'); void $('ring').offsetWidth; $('ring').classList.add('pulse');
+        const sentCommands = new Set(result.results.filter((r) => r.status !== 'rejected').map((r) => r.command));
+        document.querySelectorAll('#timeline .item').forEach((el) => {
+          if(sentCommands.has(el.querySelector('.cmd')?.textContent)) el.classList.add('just-sent');
+        });
+      } catch(error) {
+        toast(error.message || 'ส่งไม่สำเร็จ');
+        button.disabled = false; button.textContent = 'ยืนยันส่ง';
+      } finally {
+        state.submitting = false;
+      }
+    }
+    function celebrate(){
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const card = document.querySelector('.sheet-card');
+      if(!card) return;
+      card.style.position = 'relative'; card.style.overflow = 'hidden';
+      for(let i = 0; i < 24; i++){
+        const piece = h('span', { 'aria-hidden': 'true' });
+        Object.assign(piece.style, { position: 'absolute', top: '-10px', left: `${Math.random() * 100}%`, width: '7px', height: '12px', borderRadius: '2px',
+          background: ['#d8b44a', '#ffe99b', '#a51e2b', '#fff'][i % 4], transition: `transform ${1.4 + Math.random()}s ease-in, opacity 1.6s`, pointerEvents: 'none' });
+        card.appendChild(piece);
+        requestAnimationFrame(() => requestAnimationFrame(() => { piece.style.transform = `translateY(${300 + Math.random() * 200}px) rotate(${Math.random() * 600}deg)`; piece.style.opacity = '0'; }));
+        setTimeout(() => piece.remove(), 2600);
+      }
+    }
+    $('actionbar-btn').addEventListener('click', () => state.mode === 'plan' ? savePlan() : confirmSubmit());
+
+    // ---------- Plan editor ----------
+    function renderEditor(){
+      const editor = $('editor');
+      const slots = state.plan?.slots || [];
+      editor.replaceChildren(...slots.map((slot, slotIndex) => {
+        const iconSelect = h('select', { 'aria-label': 'ไอคอนช่วงเวลา', onchange: (e) => { slot.icon = e.target.value; changed(); } },
+          SLOT_ICONS.map((icon) => h('option', { value: icon, selected: icon === slot.icon }, icon)));
+        if(!SLOT_ICONS.includes(slot.icon)) iconSelect.prepend(h('option', { value: slot.icon, selected: true }, slot.icon));
+        return h('section', { class: 'edit-slot panel', style: `animation-delay:${slotIndex * 40}ms` },
+          h('div', { class: 'edit-slot-head' },
+            iconSelect,
+            h('input', { type: 'text', value: slot.label, maxlength: 40, 'aria-label': 'ชื่อช่วงเวลา', oninput: (e) => { slot.label = e.target.value; changed(false); } }),
+            h('input', { type: 'time', value: slot.time, 'aria-label': 'เวลา', onchange: (e) => { if(e.target.value){ slot.time = e.target.value; changed(); } } }),
+            h('button', { class: 'icon-btn del', type: 'button', 'aria-label': `ลบช่วง ${slot.label}`, onclick: () => {
+              if(slot.items.length && !confirmInline(`ลบช่วง “${slot.label}” และ ${slot.items.length} คำสั่งในช่วงนี้?`)) return;
+              state.plan.slots.splice(slotIndex, 1); changed(); } }, '🗑')),
+          h('div', { class: 'edit-items' }, slot.items.map((item, itemIndex) => {
+            const catalogItem = state.byCommand.get(item.command);
+            const moveSelect = h('select', { class: 'move-select', 'aria-label': 'ย้ายไปช่วงอื่น', onchange: (e) => {
+              const target = state.plan.slots.find((s) => s.id === e.target.value);
+              if(!target) return;
+              if(target.items.length >= state.limits.maxItemsPerSlot){ toast('ช่วงนั้นเต็มแล้ว'); e.target.value = ''; return; }
+              slot.items.splice(itemIndex, 1); target.items.push(item); changed(); } },
+              h('option', { value: '' }, '↪ ย้ายไป...'),
+              state.plan.slots.filter((s) => s.id !== slot.id).map((s) => h('option', { value: s.id }, `${s.icon} ${s.label} ${s.time}`)));
+            return h('div', { class: 'edit-item' },
+              h('div', {},
+                h('div', { class: 'item-top' }, h('code', { class: 'cmd' }, item.command), h('span', { class: 'item-label' }, catalogItem?.label || ''),
+                  catalogItem?.photo ? h('span', { class: 'tag photo' }, '📸') : null),
+                h('input', { class: 'note-input', type: 'text', maxlength: 200, value: item.text || '',
+                  placeholder: catalogItem?.input?.placeholder ? `ค่าเริ่มต้น: ${catalogItem.input.placeholder}` : 'ข้อความต่อท้ายเริ่มต้น (ไม่บังคับ)',
+                  'aria-label': `ข้อความเริ่มต้น ${item.command}`, oninput: (e) => { item.text = e.target.value; changed(false); } })),
+              h('div', { class: 'edit-tools' },
+                h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'เลื่อนขึ้น', disabled: itemIndex === 0, onclick: () => { [slot.items[itemIndex - 1], slot.items[itemIndex]] = [slot.items[itemIndex], slot.items[itemIndex - 1]]; changed(); } }, '↑'),
+                h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'เลื่อนลง', disabled: itemIndex === slot.items.length - 1, onclick: () => { [slot.items[itemIndex + 1], slot.items[itemIndex]] = [slot.items[itemIndex], slot.items[itemIndex + 1]]; changed(); } }, '↓'),
+                state.plan.slots.length > 1 ? moveSelect : null,
+                h('button', { class: 'icon-btn del', type: 'button', 'aria-label': `ลบ ${item.command}`, onclick: () => { slot.items.splice(itemIndex, 1); changed(); } }, '✕')));
+          })),
+          h('div', { class: 'edit-footer' },
+            h('button', { class: 'btn sm', type: 'button', disabled: slot.items.length >= state.limits.maxItemsPerSlot, onclick: () => openPicker(slot) }, '+ เพิ่มคำสั่ง')));
+      }));
+      $('add-slot').disabled = slots.length >= state.limits.maxSlots;
+    }
+    function confirmInline(message){
+      // หน้าเว็บใน LINE อาจบล็อก confirm() จึงถามผ่านปุ่มกดซ้ำแทน
+      if(confirmInline.pending === message){ confirmInline.pending = null; return true; }
+      confirmInline.pending = message;
+      toast(`${message} กดอีกครั้งเพื่อยืนยัน`);
+      setTimeout(() => { if(confirmInline.pending === message) confirmInline.pending = null; }, 3000);
+      return false;
+    }
+    function changed(rerender = true){
+      if(rerender){ renderEditor(); }
+      renderTimeline(); renderHeader(); renderActionBar();
+    }
+    function openPicker(slot){
+      openSheet(
+        h('h2', {}, `เพิ่มคำสั่งใน ${slot.icon} ${slot.label}`),
+        h('p', { class: 'muted' }, 'เลือกได้ทีละคำสั่ง เพิ่มคำสั่งเดิมซ้ำได้ เช่น /s1 หลายรายชื่อ'),
+        h('div', { class: 'picker' }, Object.entries(CAT_ORDER).map(([cat, title]) => h('div', { class: 'picker-group' },
+          h('h3', {}, title),
+          h('div', { class: 'picker-grid' }, state.catalog.filter((item) => item.category === cat).map((item) =>
+            h('button', { class: 'pick', type: 'button', onclick: () => {
+              slot.items.push({ id: uid(), command: item.command, text: '' });
+              closeSheet(); changed(); toast(`เพิ่ม ${item.command} แล้ว`);
+            } }, h('span', {}, h('code', { class: 'cmd' }, item.command), ' ', item.photo ? '📸' : ''), h('strong', {}, item.label), h('small', {}, item.points))))))),
+        h('div', { class: 'sheet-actions', style: 'grid-template-columns:1fr;margin-top:16px' }, h('button', { class: 'btn', type: 'button', onclick: closeSheet }, 'ปิด')));
+    }
+    $('add-slot').addEventListener('click', () => {
+      state.plan.slots.push({ id: uid(), label: 'ช่วงใหม่', icon: '🕒', time: '15:00', items: [] });
+      changed();
+      setTimeout(() => $('editor').lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+    });
+    $('reset-plan').addEventListener('click', () => {
+      if(!confirmInline('แทนที่แผนปัจจุบันด้วยแผนตัวอย่าง?')) return;
+      state.plan = {
+        slots: [
+          { id: uid(), label: 'เช้า', icon: '🌅', time: '07:00', items: [{ id: uid(), command: '/product', text: '' }, { id: uid(), command: '/book', text: '10' }, { id: uid(), command: '/link', text: '' }] },
+          { id: uid(), label: 'กลางวัน', icon: '☀️', time: '12:00', items: [{ id: uid(), command: '/s1', text: '' }, { id: uid(), command: '/for', text: '' }, { id: uid(), command: '/follow', text: '' }] },
+          { id: uid(), label: 'ค่ำ', icon: '🌙', time: '20:00', items: [{ id: uid(), command: '/s4', text: '' }, { id: uid(), command: '/dm', text: '' }] }
+        ]
+      };
+      changed();
+    });
+    async function savePlan(){
+      const button = $('actionbar-btn');
+      button.disabled = true; button.textContent = 'กำลังบันทึก...';
+      try {
+        const result = await api('/todo/plan', { method: 'PUT', body: JSON.stringify({ plan: state.plan }) });
+        state.plan = result.plan;
+        state.savedPlanJson = JSON.stringify(result.plan);
+        state.selected.clear(); state.drafts.clear();
+        toast('💾 บันทึกแผนแล้ว');
+        setStatus('');
+        renderAll();
+      } catch(error) {
+        toast(error.message || 'บันทึกไม่สำเร็จ');
+      } finally {
+        button.disabled = false;
+        renderActionBar();
+      }
+    }
+
+    function setMode(mode){
+      state.mode = mode;
+      $('mode-today').setAttribute('aria-pressed', mode === 'today' ? 'true' : 'false');
+      $('mode-plan').setAttribute('aria-pressed', mode === 'plan' ? 'true' : 'false');
+      $('today-view').hidden = mode !== 'today';
+      $('plan-view').hidden = mode !== 'plan';
+      renderActionBar();
+    }
+    $('mode-today').addEventListener('click', () => setMode('today'));
+    $('mode-plan').addEventListener('click', () => setMode('plan'));
+    window.addEventListener('beforeunload', (event) => { if(planDirty()){ event.preventDefault(); event.returnValue = ''; } });
+    setInterval(() => { if(state.plan && state.mode === 'today' && !document.querySelector('.item input:focus')) renderTimeline(); }, 60000);
+
+    boot();
+  </script>
+  <script src="/static/music.js" defer></script>
+</body>
+</html>

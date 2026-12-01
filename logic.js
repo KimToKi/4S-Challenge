@@ -285,9 +285,28 @@ function pick(arr) {
 }
 
 const dailyAnnouncementsByReplyToken = new Map();
+// คำสั่งที่ส่งจากหน้า To Do List ใช้ replyToken ปลอมขึ้นต้นด้วย "web:"
+// ข้อความตอบกลับจะถูกเก็บไว้แล้วรวมเป็นข้อความเดียวก่อน push เข้ากลุ่ม
+const webReplyCaptures = new Map();
+
+function isWebReplyToken(replyToken) {
+  return typeof replyToken === 'string' && replyToken.startsWith('web:');
+}
+
+function takeWebReplies(replyToken) {
+  const captured = webReplyCaptures.get(replyToken) || [];
+  webReplyCaptures.delete(replyToken);
+  return captured;
+}
 
 async function replyMessages(replyToken, messages) {
   if (!replyToken || !Array.isArray(messages) || !messages.length) return;
+  if (isWebReplyToken(replyToken)) {
+    const captured = webReplyCaptures.get(replyToken) || [];
+    captured.push(...messages.map((message) => message.text).filter(Boolean));
+    webReplyCaptures.set(replyToken, captured);
+    return;
+  }
   const dailyAnnouncements = dailyAnnouncementsByReplyToken.get(replyToken) || [];
   const outgoingMessages = dailyAnnouncements.length
     ? [...messages, ...dailyAnnouncements.map((text) => ({ type: 'text', text }))]
@@ -320,7 +339,7 @@ function composeInspireText(text) {
 }
 
 async function replyWithInspire(replyToken, text) {
-  await reply(replyToken, composeInspireText(text));
+  await reply(replyToken, isWebReplyToken(replyToken) ? text : composeInspireText(text));
 }
 
 async function replyWithInspireAndTotal(replyToken, baseMessage, displayName, userId, mk, points, options = {}) {
@@ -516,6 +535,7 @@ async function queueFourSPhoto(userId, command, evt, metadata = {}) {
   };
   const { error } = await supabase.from('pending').insert(entry);
   if (error) throw new Error(error.message || `Failed to queue ${command} photo`);
+  if (evt?.fromWeb) evt.webQueued = { command: metadata.scoreCommand || command };
 }
 
 async function consumeNextFourSPhoto(userId) {
@@ -665,58 +685,76 @@ async function getEventsSinceMonth(startMonth, userId = null, endMonth = null) {
   }
 }
 
-function monthlyCountdownStatus(events, eventId = null, eventCommand = '') {
-  const productEvents = events.filter((event) => String(event.command || '').trim().toLowerCase() === '/s1');
-  const businessEvents = events.filter((event) => {
-    const command = String(event.command || '').trim().toLowerCase();
-    return command === '/s2' || command === '/opp onsite';
-  });
-  const command = String(eventCommand || '').trim().toLowerCase();
-  const eventList = command === '/s1' ? productEvents
-    : command === '/s2' || command === '/opp onsite' ? businessEvents
+const MISSION_START_MONTH = '2026-09';
+const MISSION_PHASE_SIZE = 50;
+
+function nextMonthKey(mk) {
+  const [year, month] = String(mk).split('-').map(Number);
+  return month === 12 ? `${year + 1}-01` : `${year}-${String(month + 1).padStart(2, '0')}`;
+}
+
+function isProductMissionCommand(command) {
+  return String(command || '').trim().toLowerCase() === '/s1';
+}
+
+function isBusinessMissionCommand(command) {
+  const normalized = String(command || '').trim().toLowerCase();
+  return normalized === '/s2' || normalized === '/opp onsite';
+}
+
+// ภารกิจรวมไม่รีเซ็ตรายเดือน: นับเคสสะสมต่อเนื่องตั้งแต่ MISSION_START_MONTH
+// ทุก 50 เคสคือจบหนึ่งเฟส แล้วเริ่มเฟสถัดไปต่อทันที
+function missionPhaseProgress(caseEvents) {
+  const total = caseEvents.length;
+  const phase = Math.floor(total / MISSION_PHASE_SIZE) + 1;
+  const phaseStart = (phase - 1) * MISSION_PHASE_SIZE;
+  const done = total - phaseStart;
+  return {
+    total,
+    phase,
+    done,
+    remaining: MISSION_PHASE_SIZE - done,
+    phaseEvents: caseEvents.slice(phaseStart)
+  };
+}
+
+function missionCountdownStatus(events, eventId = null, eventCommand = '') {
+  const productEvents = events.filter((event) => isProductMissionCommand(event.command));
+  const businessEvents = events.filter((event) => isBusinessMissionCommand(event.command));
+  const eventList = isProductMissionCommand(eventCommand) ? productEvents
+    : isBusinessMissionCommand(eventCommand) ? businessEvents
       : [];
   const eventIndex = eventId === null
     ? -1
     : eventList.findIndex((event) => String(event.id) === String(eventId));
-  const productCasesDone = Math.min(100, productEvents.length);
-  const businessCasesDone = Math.min(100, businessEvents.length);
-  const productPhase = productCasesDone >= 50 ? 2 : 1;
-  const businessPhase = businessCasesDone >= 50 ? 2 : 1;
+  const product = missionPhaseProgress(productEvents);
+  const business = missionPhaseProgress(businessEvents);
 
   return {
-    productCasesDone,
-    businessCasesDone,
-    productPhase,
-    businessPhase,
-    productCasesRemaining: Math.max(0, (productPhase === 1 ? 50 : 100) - productCasesDone),
-    businessCasesRemaining: Math.max(0, (businessPhase === 1 ? 50 : 100) - businessCasesDone),
-    decremented: eventIndex >= 0 && eventIndex < 100
+    phaseTarget: MISSION_PHASE_SIZE,
+    productCasesDone: product.done,
+    businessCasesDone: business.done,
+    productCasesTotal: product.total,
+    businessCasesTotal: business.total,
+    productPhase: product.phase,
+    businessPhase: business.phase,
+    productCasesRemaining: product.remaining,
+    businessCasesRemaining: business.remaining,
+    decremented: eventIndex >= 0,
+    productPhaseEvents: product.phaseEvents,
+    businessPhaseEvents: business.phaseEvents
   };
 }
 
-async function getMonthlyCountdownStatus(mk, eventId = null, eventCommand = '') {
-  return monthlyCountdownStatus(await getMonthEvents(mk), eventId, eventCommand);
+async function getMissionEventsThrough(mk) {
+  if (mk < MISSION_START_MONTH) return [];
+  return getEventsSinceMonth(MISSION_START_MONTH, null, nextMonthKey(mk));
 }
 
-async function getMonthlyMissionEvents(mk) {
-  await dbReady;
-  const pageSize = 1000;
-  const rows = [];
-  let offset = 0;
-
-  while (true) {
-    const { data, error } = await supabase
-      .from('events')
-        .select('id, user_id, display_name, command, detail, points, timestamp')
-      .eq('month_key', mk)
-      .order('id', { ascending: true })
-      .range(offset, offset + pageSize - 1);
-    if (error) throw new Error(error.message || 'Failed to fetch monthly mission events');
-
-    rows.push(...(data || []));
-    if (!data || data.length < pageSize) return rows;
-    offset += pageSize;
-  }
+async function getMissionCountdownStatus(mk, eventId = null, eventCommand = '') {
+  const { productPhaseEvents, businessPhaseEvents, ...status } =
+    missionCountdownStatus(await getMissionEventsThrough(mk), eventId, eventCommand);
+  return status;
 }
 
 async function monthlyMissionsHandler(req, res) {
@@ -728,21 +766,26 @@ async function monthlyMissionsHandler(req, res) {
     const fiscalYear = getFiscalYearRange();
     const events = scope === 'fiscal'
       ? await getEventsSinceMonth(fiscalYear.startMonth, null, fiscalYear.endMonth)
-      : await getMonthlyMissionEvents(targetMonth);
-    const productEvents = events.filter((event) => String(event.command || '').trim().toLowerCase() === '/s1');
-    const businessEvents = events.filter((event) => {
-      const command = String(event.command || '').trim().toLowerCase();
-      return command === '/s2' || command === '/opp onsite';
-    });
+      : await getMissionEventsThrough(targetMonth);
+    const productEvents = events.filter((event) => isProductMissionCommand(event.command));
+    const businessEvents = events.filter((event) => isBusinessMissionCommand(event.command));
     const annualTarget = 50 * fiscalYear.targetMonths;
-    const status = scope === 'fiscal'
-      ? {
+    let treasureCases = productEvents;
+    let diamondCases = businessEvents;
+    let status;
+    if (scope === 'fiscal') {
+      status = {
         productCasesDone: productEvents.length,
         businessCasesDone: businessEvents.length,
         productCasesRemaining: Math.max(0, annualTarget - productEvents.length),
         businessCasesRemaining: Math.max(0, annualTarget - businessEvents.length)
-      }
-      : monthlyCountdownStatus(events);
+      };
+    } else {
+      const { productPhaseEvents, businessPhaseEvents, ...missionStatus } = missionCountdownStatus(events);
+      status = missionStatus;
+      treasureCases = productPhaseEvents;
+      diamondCases = businessPhaseEvents;
+    }
     const fireHistory = getFireStatusesByDate(events, { getDateKey: localDateKey });
     const toCase = (event, index) => ({
       number: index + 1,
@@ -764,12 +807,14 @@ async function monthlyMissionsHandler(req, res) {
         scope,
         ym: targetMonth,
         fiscalYearLabel: fiscalYear.label,
-        annualTarget
+        annualTarget,
+        missionStartMonth: MISSION_START_MONTH,
+        phaseTarget: MISSION_PHASE_SIZE
       },
       data: {
         countdown: status,
-        treasureCases: (scope === 'fiscal' ? productEvents : productEvents.slice(0, 100)).map(toCase),
-        diamondCases: (scope === 'fiscal' ? businessEvents : businessEvents.slice(0, 100)).map(toCase)
+        treasureCases: treasureCases.map(toCase),
+        diamondCases: diamondCases.map(toCase)
       }
     });
   } catch (err) {
@@ -778,11 +823,8 @@ async function monthlyMissionsHandler(req, res) {
 }
 
 function formatCountdownStatus(status) {
-  const productTarget = status.productPhase === 1 ? 50 : 100;
-  const businessTarget = status.businessPhase === 1 ? 50 : 100;
-  const productPhaseLabel = status.productPhase === 1 ? 'เฟส 1' : 'เฟส 2 โบนัส';
-  const businessPhaseLabel = status.businessPhase === 1 ? 'เฟส 1' : 'เฟส 2 โบนัส';
-  return `📦 เคสสินค้า: ${status.productCasesDone}/${productTarget} (${productPhaseLabel}) เหลือ ${status.productCasesRemaining}\n💼 เคสเล่าธุรกิจ: ${status.businessCasesDone}/${businessTarget} (${businessPhaseLabel}) เหลือ ${status.businessCasesRemaining}`;
+  const target = status.phaseTarget || MISSION_PHASE_SIZE;
+  return `📦 เคสสินค้า เฟส ${status.productPhase}: ${status.productCasesDone}/${target} เหลือ ${status.productCasesRemaining} (สะสม ${status.productCasesTotal} เคส)\n💼 เคสเล่าธุรกิจ เฟส ${status.businessPhase}: ${status.businessCasesDone}/${target} เหลือ ${status.businessCasesRemaining} (สะสม ${status.businessCasesTotal} เคส)`;
 }
 
 const scoreCommandCategories = new Map([
@@ -883,6 +925,22 @@ function selectTitle(value, tiers) {
   return tiers.find((tier) => value <= tier.max)?.title || tiers[tiers.length - 1].title;
 }
 
+// ฉายาพร้อมเหรียญสะสม: ระดับปัจจุบัน + ทุกขั้นพร้อมค่าขั้นต่ำที่ต้องถึง
+function titleProgress(value, tiers, unit, step = 1) {
+  const level = Math.max(0, tiers.findIndex((tier) => value <= tier.max));
+  const resolvedLevel = tiers.findIndex((tier) => value <= tier.max) === -1 ? tiers.length - 1 : level;
+  return {
+    title: tiers[resolvedLevel].title,
+    value,
+    unit,
+    level: resolvedLevel,
+    tiers: tiers.map((tier, index) => ({
+      title: tier.title,
+      min: index === 0 ? 0 : roundTo(tiers[index - 1].max + step, 2)
+    }))
+  };
+}
+
 function getProfileTitles(cumulativeEvents, monthlyEvents) {
   const ppvTotal = getPpvTotal(cumulativeEvents);
   const s1Value = getCommandEventCount(cumulativeEvents, ['/s1']) + Math.floor(ppvTotal / 1000);
@@ -909,7 +967,7 @@ function getProfileTitles(cumulativeEvents, monthlyEvents) {
 
   return {
     s1: {
-      title: selectTitle(s1Value, [
+      ...titleProgress(s1Value, [
         { max: 99, title: '🌱 Product Awareness Builder' },
         { max: 200, title: '🤝 Product Introducer' },
         { max: 300, title: '💬 Product Presenter' },
@@ -917,12 +975,10 @@ function getProfileTitles(cumulativeEvents, monthlyEvents) {
         { max: 500, title: '💼 Product Solution Provider' },
         { max: 600, title: '🏆 Product Business Leader' },
         { max: Infinity, title: '🔥 Master of Product Business' }
-      ]),
-      value: s1Value,
-      unit: 'คะแนน'
+      ], 'คะแนน', 1)
     },
     s2: {
-      title: selectTitle(s2Value, [
+      ...titleProgress(s2Value, [
         { max: 49, title: '🌱 Business Explorer' },
         { max: 100, title: '🚀 ABO Starter' },
         { max: 150, title: '🔧 Growth Builder' },
@@ -930,12 +986,10 @@ function getProfileTitles(cumulativeEvents, monthlyEvents) {
         { max: 250, title: '💼 ABO Professional' },
         { max: 300, title: '👑 Business Expert' },
         { max: Infinity, title: '🔥 Master of Business Model' }
-      ]),
-      value: s2Value,
-      unit: 'BM'
+      ], 'BM', 1)
     },
     for: {
-      title: selectTitle(forValue, [
+      ...titleProgress(forValue, [
         { max: 99, title: '🌱 Rejection Learner' },
         { max: 200, title: '💪 Confidence Builder' },
         { max: 400, title: '🛡️ Objection Handler' },
@@ -943,12 +997,10 @@ function getProfileTitles(cumulativeEvents, monthlyEvents) {
         { max: 800, title: '🤝 Trust Builder' },
         { max: 1000, title: '🏆 Closing Resilient' },
         { max: Infinity, title: '🔥 Master of Rejection Proof' }
-      ]),
-      value: forValue,
-      unit: 'สาย'
+      ], 'สาย', 1)
     },
     s3: {
-      title: selectTitle(pinValue, [
+      ...titleProgress(pinValue, [
         { max: 9, title: '🌱 Dream Starter' },
         { max: 19, title: '🚀 Goal Chaser' },
         { max: 29, title: '🔥 Action Taker' },
@@ -960,12 +1012,10 @@ function getProfileTitles(cumulativeEvents, monthlyEvents) {
         { max: 89, title: '👑 Elite Performer' },
         { max: 100, title: '🏆 Dream Master' },
         { max: Infinity, title: '🔥 Ultimate Dream Hunter' }
-      ]),
-      value: pinValue,
-      unit: 'คะแนน'
+      ], 'คะแนน', 1)
     },
     s4: {
-      title: selectTitle(s4Value, [
+      ...titleProgress(s4Value, [
         { max: 19, title: '📘 Leader Starter' },
         { max: 49, title: '📗 Habit Builder' },
         { max: 69, title: '📙 Knowledge Seeker' },
@@ -977,9 +1027,7 @@ function getProfileTitles(cumulativeEvents, monthlyEvents) {
         { max: 189, title: '🎯 Thought Leader' },
         { max: 210, title: '🏆 Master Leader' },
         { max: Infinity, title: '🔥 Grand Master Leader' }
-      ]),
-      value: s4Value,
-      unit: 'คะแนน'
+      ], 'คะแนน', 0.1)
     },
     businessOwner: {
       unlocked: [...monthlyBusinessCounts.values()].some((counts) => counts.abo >= 4 && counts.member >= 5),
@@ -992,14 +1040,60 @@ function getProfileTitles(cumulativeEvents, monthlyEvents) {
 async function getTop10(mk, limit = 10) {
   const data = await getMonthEvents(mk);
   const pointsByUser = getCategoryPointsByUser(data);
-  return rankAndLimit(aggregateEventsByUser(data).map((row) => ({
+  const firesByUser = getFireStatuses(data, { today: localDateKey(), currentMonth: mk, getDateKey: localDateKey });
+  const ranked = applyBusinessOwnerPriority(rankAndLimit(aggregateEventsByUser(data).map((row) => ({
     ...row,
     s1: roundTo(pointsByUser.get(row.user_id)?.s1 || 0, 2),
     s2: roundTo(pointsByUser.get(row.user_id)?.s2 || 0, 2),
     s3: roundTo(pointsByUser.get(row.user_id)?.s3 || 0, 2),
     s4: roundTo(pointsByUser.get(row.user_id)?.s4 || 0, 2)
-  })), limit)
+  }))), getBusinessOwnerStatuses(data, mk), firesByUser);
+  return (limit > 0 ? ranked.slice(0, limit) : ranked)
     .map((r) => ({ ...r, points: roundTo(r.points, 2) }));
+}
+
+// ===== Amway Business Owner / First Circle =====
+// ปลดล็อก (ถาวรในปีบัญชี) เมื่อเดือนใดเดือนหนึ่งมี /ABO ≥ 4 และ /M ≥ 5
+// เดือนที่ทำครบ (First Circle) จะขึ้นอันดับ 1 ของเดือนนั้นทันที
+// ถ้ามีหลายคน: ไฟครบ 4 ดวงก่อน แล้วตามคะแนน
+function getBusinessOwnerStatuses(events = [], currentMonth = monthKey()) {
+  const counts = new Map();
+  for (const event of events) {
+    const command = String(event.command || '').trim().toLowerCase();
+    if ((command !== '/abo' && command !== '/m') || !event.user_id) continue;
+    const key = `${event.user_id}|${event.month_key}`;
+    const entry = counts.get(key) || { abo: 0, member: 0 };
+    entry[command === '/abo' ? 'abo' : 'member'] += 1;
+    counts.set(key, entry);
+  }
+  const statuses = new Map();
+  for (const [key, entry] of counts) {
+    if (entry.abo < 4 || entry.member < 5) continue;
+    const [userId, month] = key.split('|');
+    const status = statuses.get(userId) || { unlocked: false, thisMonth: false, months: [] };
+    status.unlocked = true;
+    status.months.push(month);
+    if (month === currentMonth) status.thisMonth = true;
+    statuses.set(userId, status);
+  }
+  return statuses;
+}
+
+function applyBusinessOwnerPriority(rankedRows = [], statuses = new Map(), firesByUser = new Map()) {
+  const withStatus = rankedRows.map((row) => ({
+    ...row,
+    businessOwner: {
+      unlocked: statuses.get(row.user_id)?.unlocked === true,
+      firstCircle: statuses.get(row.user_id)?.thisMonth === true
+    }
+  }));
+  const circle = withStatus
+    .filter((row) => row.businessOwner.firstCircle)
+    .sort((a, b) => Number(firesByUser.get(b.user_id)?.rank === true) - Number(firesByUser.get(a.user_id)?.rank === true)
+      || Number(b.points) - Number(a.points));
+  const others = addDenseRanks(withStatus.filter((row) => !row.businessOwner.firstCircle))
+    .map((row) => ({ ...row, rank: row.rank + circle.length }));
+  return [...circle.map((row, index) => ({ ...row, rank: index + 1 })), ...others];
 }
 
 async function getTopWithRankFires(mk, limit) {
@@ -1009,29 +1103,41 @@ async function getTopWithRankFires(mk, limit) {
     currentMonth: mk,
     getDateKey: localDateKey
   });
-  const ranking = rankAndLimit(aggregateEventsByUser(events));
-  return selectRankDisplayRows(ranking, firesByUser, limit);
+  const statuses = getBusinessOwnerStatuses(events, mk);
+  const ranking = applyBusinessOwnerPriority(rankAndLimit(aggregateEventsByUser(events)), statuses, firesByUser);
+  // First Circle ของเดือนอยู่บนสุดเสมอ จากนั้นจึงใช้ลำดับไฟตามเดิม
+  return selectRankDisplayRows(ranking, firesByUser, limit)
+    .sort((a, b) => Number(b.businessOwner.firstCircle) - Number(a.businessOwner.firstCircle));
 }
 
 async function getCumulativeTop10(limit = 10) {
   const startMonth = CUMULATIVE_RANKING_START_MONTH;
-  const events = await getEventsSinceMonth(startMonth);
+  const currentMonth = monthKey();
+  const fiscalYear = getFiscalYearRange(currentMonth);
+  const fetchFrom = fiscalYear.startMonth < startMonth ? fiscalYear.startMonth : startMonth;
+  const allEvents = await getEventsSinceMonth(fetchFrom);
+  const events = allEvents.filter((event) => event.month_key >= startMonth);
+  const ownerStatuses = getBusinessOwnerStatuses(
+    allEvents.filter((event) => event.month_key >= fiscalYear.startMonth && event.month_key < fiscalYear.endMonth),
+    currentMonth
+  );
   const pointsByUser = getCategoryPointsByUser(events);
   const firesByUser = getFireStatuses(events, {
     today: localDateKey(),
     currentMonth: monthKey(),
     getDateKey: localDateKey
   });
-  return {
-    startMonth,
-    data: rankAndLimit(aggregateEventsByUser(events).map((row) => ({
+  const ranked = applyBusinessOwnerPriority(rankAndLimit(aggregateEventsByUser(events).map((row) => ({
       ...row,
       s1: roundTo(pointsByUser.get(row.user_id)?.s1 || 0, 2),
       s2: roundTo(pointsByUser.get(row.user_id)?.s2 || 0, 2),
       s3: roundTo(pointsByUser.get(row.user_id)?.s3 || 0, 2),
       s4: roundTo(pointsByUser.get(row.user_id)?.s4 || 0, 2),
       fires: firesByUser.get(row.user_id) || { s1: false, s2: false, s3: false, s4: false, rank: false }
-    })), limit)
+    }))), ownerStatuses, firesByUser);
+  return {
+    startMonth,
+    data: (limit > 0 ? ranked.slice(0, limit) : ranked)
       .map((row) => ({ ...row, points: roundTo(row.points, 2) }))
   };
 }
@@ -1134,8 +1240,10 @@ async function buildWeeklySummaryText() {
     lines.push(`🏆 Top 10 เดือน ${mk}`);
     top.forEach((row) => {
       const fire = row.rankFire ? '🔥 ' : '';
-      lines.push(`${row.rank}. ${fire}${row.display_name} — ${formatPoints(row.points)} คะแนน`);
+      const crown = row.businessOwner?.firstCircle ? '👑 ' : '';
+      lines.push(`${row.rank}. ${crown}${fire}${row.display_name} — ${formatPoints(row.points)} คะแนน`);
     });
+    if (top.some((row) => row.businessOwner?.firstCircle)) lines.push('👑 = First Circle เดือนนี้ (ABO ≥ 4 และ M ≥ 5)');
     lines.push('💪 เก็บโมเมนตัมกันต่อ!');
   }
   return lines.join('\n');
@@ -1239,7 +1347,7 @@ async function prepareDailyTop10Announcement(evt) {
 
   const lines = [`📣 อันดับประจำวัน — Top 10 เดือน ${mk}`];
   if (top.length) {
-    top.forEach((row) => lines.push(`${row.rank}. ${row.display_name} — ${formatPoints(row.points)} คะแนน`));
+    top.forEach((row) => lines.push(`${row.rank}. ${row.businessOwner?.firstCircle ? '👑 ' : ''}${row.display_name} — ${formatPoints(row.points)} คะแนน`));
   } else {
     lines.push('ยังไม่มีคะแนนในเดือนนี้ มาเริ่มเก็บคะแนนกันเลย!');
   }
@@ -1250,7 +1358,7 @@ async function prepareDailyTop10Announcement(evt) {
 async function prepareDailyCountdownAnnouncement(evt) {
   if (!evt?.replyToken) return;
 
-  const status = await getMonthlyCountdownStatus(monthKey());
+  const status = await getMissionCountdownStatus(monthKey());
   const { error } = await supabase
     .from('daily_announcements')
     .insert({ chat_id: 'global-countdown', date_key: localDateKey() });
@@ -1259,7 +1367,7 @@ async function prepareDailyCountdownAnnouncement(evt) {
 
   queueDailyAnnouncement(
     evt.replyToken,
-    `📅 Countdown ภารกิจประจำเดือน\n${formatCountdownStatus(status)}`
+    `📅 Countdown ภารกิจรวม (สะสมต่อเนื่องข้ามเดือน)\n${formatCountdownStatus(status)}`
   );
 }
 
@@ -1358,16 +1466,19 @@ async function handleEvent(evt) {
   const sourceType = evt?.source?.type;
   const isGroupOrRoom = sourceType === 'group' || sourceType === 'room';
 
-  try {
-    await prepareDailyCountdownAnnouncement(evt);
-  } catch (err) {
-    console.error('Daily countdown announcement error:', err?.message || err);
-  }
+  // ประกาศประจำวันจะแนบไปกับคำสั่งแรกที่พิมพ์ในกลุ่มเท่านั้น (ไม่ใช่คำสั่งจากหน้า To Do List)
+  if (!evt.fromWeb) {
+    try {
+      await prepareDailyCountdownAnnouncement(evt);
+    } catch (err) {
+      console.error('Daily countdown announcement error:', err?.message || err);
+    }
 
-  try {
-    await prepareDailyTop10Announcement(evt);
-  } catch (err) {
-    console.error('Daily Top 10 announcement error:', err?.message || err);
+    try {
+      await prepareDailyTop10Announcement(evt);
+    } catch (err) {
+      console.error('Daily Top 10 announcement error:', err?.message || err);
+    }
   }
 
   if (cmd === '/groupid' || cmd === '/group_id') {
@@ -1399,6 +1510,7 @@ async function handleEvent(evt) {
       points,
       month_key: mk
     });
+    if (evt.fromWeb) evt.webRecorded = { command, points };
     await replyWithInspireAndTotal(evt.replyToken, message, displayName, userId, mk, points);
   };
 
@@ -1409,7 +1521,7 @@ async function handleEvent(evt) {
       'S2: /for <จำนวนสาย>, /opp online|onsite, /abo, /m, /s2 (ทุกคำสั่งส่งรูปตาม)',
       'S3: /pin <พิน...>',
       'S4: /link, /book [จำนวนหน้า], /product, /ct, /follow, /hm, /s4, /dm (ส่งรูปตาม)',
-      '/score, /rank (Top 3), /profile, /mission, /rules, /help',
+      '/score, /rank (Top 3), /profile, /mission, /todo, /rules, /help',
       'คำสั่งแรกของวันจะแจ้ง Countdown ภารกิจรวม และวันที่ 5, 10, 15, 20, 25 หรือ 30 จะแสดง Top 10 ด้วย'
     ];
     await reply(evt.replyToken, lines.join('\n'));
@@ -1422,12 +1534,19 @@ async function handleEvent(evt) {
   }
 
   if (cmd === '/profile') {
-    await reply(evt.replyToken, `👤 เปิดหน้า Profile: ${publicBaseUrl()}/profile`);
+    await reply(evt.replyToken, `👤 เปิดหน้า Profile ของคุณ: ${publicBaseUrl()}/profile?user_id=${encodeURIComponent(userId)}&me=1`);
     return;
   }
 
   if (cmd === '/mission') {
     await reply(evt.replyToken, `💎 เปิดหน้า Missions: ${publicBaseUrl()}/missions`);
+    return;
+  }
+
+  if (cmd === '/todo') {
+    const liffId = process.env.LIFF_ID;
+    const todoUrl = liffId ? `https://liff.line.me/${liffId}/todo` : `${publicBaseUrl()}/todo`;
+    await reply(evt.replyToken, `✅ เปิด To Do List กดเช็คลิสต์คำสั่งได้เลยไม่ต้องพิมพ์: ${todoUrl}`);
     return;
   }
 
@@ -1443,7 +1562,7 @@ async function handleEvent(evt) {
 
   if (cmd === '/rank') {
     const top = await getTopWithRankFires(mk, 3);
-    const countdown = await getMonthlyCountdownStatus(mk);
+    const countdown = await getMissionCountdownStatus(mk);
     if (!top.length) {
       await reply(evt.replyToken, `${pickMsg('rank_no_data', { month: mk })}\n\n${formatCountdownStatus(countdown)}`);
       return;
@@ -1451,8 +1570,10 @@ async function handleEvent(evt) {
     const lines = [pickMsg('rank_header', { month: mk }) || `🏆 Top 3 เดือน ${mk}`];
     top.forEach((row) => {
       const fire = row.rankFire ? '🔥 ' : '';
-      lines.push(`${row.rank}. ${fire}${row.display_name} — ${formatPoints(row.points)} คะแนน`);
+      const crown = row.businessOwner?.firstCircle ? '👑 ' : '';
+      lines.push(`${row.rank}. ${crown}${fire}${row.display_name} — ${formatPoints(row.points)} คะแนน`);
     });
+    if (top.some((row) => row.businessOwner?.firstCircle)) lines.push('👑 = First Circle เดือนนี้ (ABO ≥ 4 และ M ≥ 5)');
     lines.push('', formatCountdownStatus(countdown), '', `ดูอันดับแบบเรียลไทม์: ${publicBaseUrl()}/`);
     await reply(evt.replyToken, lines.join('\n'));
     return;
@@ -1699,7 +1820,7 @@ async function handleImageEvent(evt) {
   });
   let message = `${metadata.description || metadata.detail || `บันทึก ${command}`} รับ +${formatPoints(points)} คะแนน`;
   if (['/s1', '/s2', '/opp onsite'].includes(command)) {
-    const countdown = await getMonthlyCountdownStatus(mk, eventId, command);
+    const countdown = await getMissionCountdownStatus(mk, eventId, command);
     if (countdown.decremented) {
       const cheer = pick(messagePools.countdown_cheer) || 'อีกหนึ่งก้าวของภารกิจร่วมกัน สำเร็จแล้วครับ';
       message += `\n🎉 ${cheer}\n${formatCountdownStatus(countdown)}`;
@@ -1857,6 +1978,85 @@ async function profileHandler(req, res) {
   }
 }
 
+// ประวัติการเติบโตของสมาชิกในปีบัญชี: คะแนน S1–S4 และจำนวนคำสั่ง แยกรายวันและรายเดือน
+function emptyHistoryBucket() {
+  return { s1: 0, s2: 0, s3: 0, s4: 0, total: 0, commands: {} };
+}
+
+function addEventToHistoryBucket(bucket, event) {
+  const command = String(event.command || '').trim().toLowerCase();
+  const points = Number(event.points || 0) || 0;
+  const category = scoreCommandCategories.get(command);
+  if (category) bucket[category] = roundTo(bucket[category] + points, 2);
+  bucket.total = roundTo(bucket.total + points, 2);
+  if (!trackedCommands.some((entry) => entry.command === command)) return;
+  let amount = 1;
+  if (command === '/ppv') {
+    const match = String(event.detail || '').match(/^pv:(\d+(?:\.\d+)?)(?:\||$)/i);
+    if (!match) return;
+    amount = Number(match[1]);
+  } else if (command === '/for') {
+    amount = points;
+  }
+  if (!Number.isFinite(amount) || amount <= 0) return;
+  bucket.commands[command] = roundTo((bucket.commands[command] || 0) + amount, 2);
+}
+
+async function profileHistoryHandler(req, res) {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const userId = String(req.query?.user_id || '').trim();
+    if (!userId || userId.length > 128) {
+      return res.status(400).json({ error: 'A valid user_id is required' });
+    }
+    const ym = String(req.query?.ym || '');
+    const currentMonth = monthKey();
+    const anchorMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(ym) ? ym : currentMonth;
+    const fiscalYear = getFiscalYearRange(anchorMonth);
+    const events = await getEventsSinceMonth(fiscalYear.startMonth, userId, fiscalYear.endMonth);
+    const months = [];
+    for (let month = fiscalYear.startMonth; month < fiscalYear.endMonth; month = nextMonthKey(month)) {
+      months.push(month);
+    }
+    const byMonth = Object.fromEntries(months.map((month) => [month, { ...emptyHistoryBucket(), days: {} }]));
+    for (const event of events) {
+      const month = byMonth[event.month_key];
+      if (!month) continue;
+      addEventToHistoryBucket(month, event);
+      if (!event.timestamp) continue;
+      const dateKey = localDateKey(new Date(event.timestamp));
+      // เหตุการณ์ข้ามเดือน (เช่น month_key ต.ค. แต่เวลาไทยเป็น 1 พ.ย.) ให้นับเป็นวันแรก/วันสุดท้ายของเดือนนั้น
+      const [year, monthNumber] = event.month_key.split('-').map(Number);
+      const lastDay = String(new Date(Date.UTC(year, monthNumber, 0)).getUTCDate()).padStart(2, '0');
+      const day = dateKey.slice(0, 7) === event.month_key ? dateKey.slice(8, 10)
+        : dateKey.slice(0, 7) > event.month_key ? lastDay : '01';
+      month.days[day] = month.days[day] || emptyHistoryBucket();
+      addEventToHistoryBucket(month.days[day], event);
+    }
+    return res.json({
+      meta: {
+        fiscalYearLabel: fiscalYear.label,
+        startMonth: fiscalYear.startMonth,
+        endMonth: fiscalYear.endMonth,
+        currentMonth,
+        today: localDateKey(),
+        months
+      },
+      data: {
+        commands: trackedCommands.map(({ command, label, category }) => ({
+          command,
+          label,
+          category,
+          unit: command === '/ppv' ? 'PV' : command === '/for' ? 'สาย' : 'ครั้ง'
+        })),
+        months: byMonth
+      }
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err?.message || 'Failed to load profile history' });
+  }
+}
+
 async function profilePictureHandler(req, res) {
   const userId = String(req.query?.user_id || '').trim();
   if (!userId || userId.length > 128) {
@@ -1877,7 +2077,7 @@ async function countdownHandler(req, res) {
     res.set('Cache-Control', 'no-store');
     const ym = (req.query?.ym || '').toLowerCase();
     const targetMonth = /^\d{4}-\d{2}$/.test(ym) ? ym : monthKey();
-    const countdown = await getMonthlyCountdownStatus(targetMonth);
+    const countdown = await getMissionCountdownStatus(targetMonth);
     res.json({ meta: { scope: 'month', ym: targetMonth }, data: countdown });
   } catch (err) {
     res.status(500).json({ error: err?.message || 'Failed to load countdown' });
@@ -1885,10 +2085,22 @@ async function countdownHandler(req, res) {
 }
 
 module.exports = {
+  getFiscalYearRange,
+  getEventsSinceMonth,
+  supabase,
+  dbReady,
+  resolveDatabaseUrl,
+  shouldUseSsl,
+  localDateKey,
+  monthKey,
+  sumUserMonth,
+  safeGetDisplayName,
+  takeWebReplies,
   handleEvent,
   handleImageEvent,
   top10Handler,
   profileHandler,
+  profileHistoryHandler,
   profilePictureHandler,
   monthlyMissionsHandler,
   countdownHandler,

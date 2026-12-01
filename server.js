@@ -7,6 +7,7 @@ const {
   handleImageEvent,
   top10Handler,
   profileHandler,
+  profileHistoryHandler,
   profilePictureHandler,
   monthlyMissionsHandler,
   countdownHandler,
@@ -14,6 +15,12 @@ const {
   push,
   monthsHandler
 } = require('./logic');
+const {
+  todoConfigHandler,
+  todoDataHandler,
+  todoPlanHandler,
+  todoSubmitHandler
+} = require('./todo');
 
 const PORT = process.env.PORT || 3000;
 const app = express();
@@ -62,16 +69,25 @@ app.get('/webhook', (req, res) => res.status(200).send('OK'));
 // Leaderboard endpoints
 app.get('/top10', top10Handler);
 app.get('/profile/data', profileHandler);
+app.get('/profile/history', profileHistoryHandler);
 app.get('/profile/picture', profilePictureHandler);
 app.get('/missions/data', monthlyMissionsHandler);
 app.get('/countdown', countdownHandler);
 app.get('/months', monthsHandler);
+
+// To Do List (ยืนยันตัวตนด้วย LINE ID token จาก LIFF)
+const todoJson = express.json({ limit: '32kb' });
+app.get('/todo/config', todoConfigHandler);
+app.get('/todo/data', todoDataHandler);
+app.put('/todo/plan', todoJson, todoPlanHandler);
+app.post('/todo/submit', todoJson, todoSubmitHandler);
 
 // Static pages
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'views', 'leaderboard.html')));
 app.get('/profile', (req, res) => res.sendFile(path.join(__dirname, 'views', 'profile.html')));
 app.get('/missions', (req, res) => res.sendFile(path.join(__dirname, 'views', 'missions.html')));
 app.get('/rules', (req, res) => res.sendFile(path.join(__dirname, 'views', 'rules.html')));
+app.get('/todo', (req, res) => res.sendFile(path.join(__dirname, 'views', 'todo.html')));
 
 // Start server
 app.listen(PORT, () => {

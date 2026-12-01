@@ -2,155 +2,409 @@
 <html lang="th">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="description" content="กติกาคะแนน 4S to Silver Challenge">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0b0908">
   <title>4S to Silver Challenge — กติกา 4S</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="/static/theme.css">
   <style>
-    :root{
-      color-scheme:dark;
-      --ink:#f5efe5;--muted:#b9ad9b;--line:#3a3329;--bg:#0b0908;--card:#171411;
-      --gold:#d8b44a;--red:#a51e2b;
-    }
-    *{box-sizing:border-box}
-    body{margin:0;background:radial-gradient(1000px 650px at 0% 0%,#68151e88 0,transparent 62%),radial-gradient(900px 600px at 100% 20%,#3b0d1480 0,transparent 60%),var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-    .wrap{width:min(100% - 32px,1000px);margin:0 auto;padding:28px 0 48px}
-    .hero{padding:0 0 18px;border-bottom:1px solid var(--line);color:#fff}
-    .hero-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-    h1{font-size:clamp(22px,5vw,30px);margin:0}
-    .hero-content{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:16px}
-    .hero-copy{max-width:560px}
-    .hero-copy p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
-    .home{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;border:1px solid #684047;border-radius:8px;background:#171011;color:#e2c7c7;text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap;transition:background .2s ease,color .2s ease,border-color .2s ease}
-    .home:hover{border-color:#a45a62;background:#291317;color:#fff0ed}
-    .home:focus-visible{outline:3px solid #e7a0a5;outline-offset:2px}
-    .overview{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
-    .overview a{display:flex;align-items:center;gap:7px;min-height:44px;padding:7px 10px;border:1px solid #51343a;border-radius:8px;background:#150e10;color:var(--ink);text-decoration:none;font-size:13px;transition:background .2s ease,border-color .2s ease}
-    .overview a:hover{border-color:#a45a62;background:#291317}
-    .overview a:focus-visible{outline:3px solid #e7a0a5;outline-offset:2px}
-    .overview strong{color:#e7a0a5}
-    .overview a span{color:var(--muted)}
-    .section{margin-top:14px;padding:18px 0;background:transparent;border-bottom:1px solid var(--line)}
-    .section-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
-    .badge{display:grid;place-items:center;flex:none;min-width:34px;height:30px;padding:0 7px;border:1px solid var(--line);border-radius:7px;background:#171411;color:#e4c15e;font-size:13px;font-weight:750}
-    .s2 .badge,.s3 .badge,.s4 .badge{background:#171411;color:#e4c15e;border-color:var(--line)}
-    h2{margin:0;font-size:19px}
-    .subtitle{margin:0 0 12px 44px;color:var(--muted);font-size:13px}
-    .table-wrap{overflow-x:auto}
-    table{width:100%;border-collapse:collapse;min-width:560px}
-    th,td{padding:12px 14px;text-align:left;vertical-align:top;border-top:1px solid var(--line);line-height:1.55}
-    th{font-size:13px;color:#d9c99f;background:#171411}
-    td:first-child{width:190px}
-    td:last-child{width:165px;font-weight:750;color:#e4c15e}
-    code{padding:2px 5px;border-radius:4px;background:#171411;color:#f1e7d2;white-space:nowrap}
-    .note{margin:12px 0 0;padding:0;color:var(--muted);font-size:13px;line-height:1.6}
-    .evidence{color:#ff948b;font-weight:700}
+    :root{--c-s1:#d8b44a;--c-s2:#4fc3d9;--c-s3:#e5799b;--c-s4:#8fd16a}
+    .wrap{width:min(900px,100% - 32px)}
+    .head{text-align:center;margin:6px 0 22px}
+    .head .eyebrow{margin-bottom:12px}
+    .head h1{margin:0;font-size:clamp(28px,6vw,44px);font-weight:900;letter-spacing:-.02em;line-height:1.1}
+    .head h1 span{background:linear-gradient(100deg,#ffe99b,#d8b44a 45%,#e7a0a5);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .head p{margin:10px auto 0;max-width:46ch;color:var(--muted);font-size:15px;line-height:1.6}
+
+    /* 4S overview */
+    .four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+    .four a{--c:var(--c-s1);position:relative;overflow:hidden;display:grid;gap:4px;justify-items:center;padding:16px 8px 14px;border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-radius:18px;background:radial-gradient(140px 90px at 50% 0%,color-mix(in srgb,var(--c) 20%,transparent),transparent 70%),#15120f;color:var(--ink);text-decoration:none;text-align:center;transition:transform .25s var(--ease),border-color .25s var(--ease);animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+    .four a:nth-child(2){--c:var(--c-s2);animation-delay:.06s}.four a:nth-child(3){--c:var(--c-s3);animation-delay:.12s}.four a:nth-child(4){--c:var(--c-s4);animation-delay:.18s}
+    .four a:hover{transform:translateY(-4px);border-color:var(--c)}
+    .four .ico{font-size:26px;animation:float 3s ease-in-out infinite}
+    .four a:nth-child(2) .ico{animation-delay:-.8s}.four a:nth-child(3) .ico{animation-delay:-1.6s}.four a:nth-child(4) .ico{animation-delay:-2.4s}
+    .four strong{color:var(--c);font-size:18px;font-weight:900}
+    .four span.t{color:var(--ink-2);font-size:12.5px;font-weight:700}
+    .four small{color:var(--muted);font-size:11px}
+    @keyframes pop{from{opacity:0;transform:scale(.85) translateY(10px)}}
+    @keyframes float{50%{transform:translateY(-4px)}}
+
+    /* how to */
+    .howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:16px;margin-bottom:18px}
+    .step{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+    .step-num{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(145deg,#ffe99b,#d8b44a);color:#241a08;font-weight:900}
+    .step b{display:block;font-size:14px}
+    .step small{color:var(--muted);font-size:12px;line-height:1.5}
+    .howto-foot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line-soft);color:var(--muted);font-size:13px}
+    .howto-foot a{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 14px;border-radius:999px;background:linear-gradient(145deg,#ffe99b,#d8b44a);color:#241a08;font-weight:800;text-decoration:none}
+
+    /* sticky tools */
+    .tools{position:sticky;top:calc(var(--nav-h) + env(safe-area-inset-top,0px) + 6px);z-index:20;display:flex;gap:8px;align-items:center;margin:0 -4px 14px;padding:6px 4px;background:linear-gradient(#0c0a08f0,#0c0a08d0);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:16px}
+    .tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line-soft);border-radius:999px;background:#ffffff05;overflow-x:auto;scrollbar-width:none}
+    .tabs a{flex:none;min-height:34px;display:inline-flex;align-items:center;padding:5px 13px;border-radius:999px;color:var(--muted);font-size:13px;font-weight:800;text-decoration:none;transition:all .2s var(--ease)}
+    .tabs a.is-active{background:var(--c,var(--ink));color:#14110e}
+    .tabs a[data-s="s1"]{--c:var(--c-s1)}.tabs a[data-s="s2"]{--c:var(--c-s2)}.tabs a[data-s="s3"]{--c:var(--c-s3)}.tabs a[data-s="s4"]{--c:var(--c-s4)}.tabs a[data-s="other"]{--c:var(--ink-2)}
+    .search{position:relative;flex:1;min-width:120px}
+    .search input{width:100%;min-height:42px;padding:8px 12px 8px 34px;border:1px solid var(--line-soft);border-radius:999px;background:#ffffff05;color:var(--ink);font:inherit;font-size:14px}
+    .search input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px #d8b44a2a}
+    .search::before{content:"⌕";position:absolute;left:12px;top:50%;transform:translateY(-52%);color:var(--muted);font-size:17px}
+
+    /* sections */
+    .sec{--c:var(--c-s1);margin-top:26px;scroll-margin-top:calc(var(--nav-h) + 80px)}
+    .sec.s2{--c:var(--c-s2)}.sec.s3{--c:var(--c-s3)}.sec.s4{--c:var(--c-s4)}.sec.other{--c:var(--ink-2)}
+    .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+    .sec-badge{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:14px;background:color-mix(in srgb,var(--c) 18%,#14110e);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);color:var(--c);font-weight:900;font-size:15px;box-shadow:0 0 22px color-mix(in srgb,var(--c) 25%,transparent)}
+    .sec h2{margin:0;font-size:21px;font-weight:850}
+    .sec-sub{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.6}
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .cmd-card{position:relative;display:grid;gap:8px;padding:16px;border:1px solid var(--line-soft);border-radius:18px;background:linear-gradient(180deg,#1a1612,#13100d);transition:border-color .25s var(--ease),transform .25s var(--ease),box-shadow .25s var(--ease)}
+    .cmd-card::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:0 3px 3px 0;background:var(--c)}
+    .cmd-card:hover{border-color:color-mix(in srgb,var(--c) 50%,var(--line));transform:translateY(-2px);box-shadow:0 16px 34px -20px color-mix(in srgb,var(--c) 70%,transparent)}
+    .cmd-card.wide{grid-column:1/-1}
+    .cmd-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .copy{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 12px;border:1px dashed color-mix(in srgb,var(--c) 55%,transparent);border-radius:10px;background:#0c0a08;color:#f6e7bf;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s var(--ease)}
+    .copy::after{content:"⧉";font-family:var(--font);color:var(--muted);font-size:13px}
+    .copy:hover{background:#1d1914}
+    .copy.copied::after{content:"✓";color:#8fd16a}
+    .pts{flex:none;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--c) 16%,#14110e);color:var(--c);font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .cmd-desc{margin:0;color:var(--ink-2);font-size:14px;line-height:1.55}
+    .cmd-tags{display:flex;flex-wrap:wrap;gap:6px}
+    .tag{padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:11.5px;font-weight:700}
+    .tag.photo{color:#ffb3ac;border-color:#ff948b55;background:#a51e2b22}
+    .tag.daily{color:#ffd28a;border-color:#ffb34755}
+    .tag.free{color:#9be3a9;border-color:#7bd88f55}
+    .example{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border:1px solid var(--line-soft);border-left:3px solid var(--c);border-radius:0 12px 12px 0;background:color-mix(in srgb,var(--c) 6%,#100e0c);color:var(--muted);font-size:13px;line-height:1.6}
+    .example b{color:var(--ink-2)}
+    .example .copy{min-height:32px;font-size:13px}
+
+    /* PV ladder */
+    .ladder{margin-top:12px;padding:16px;border:1px solid var(--line-soft);border-radius:18px;background:#100e0c}
+    .ladder h3{margin:0 0 12px;font-size:14px;color:var(--ink-2)}
+    .rungs{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:end;height:150px}
+    .rung{display:grid;align-content:end;justify-items:center;gap:4px;height:100%}
+    .rung .bar{width:100%;max-width:56px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--c-s1),#7a5a12);height:var(--h);transform-origin:bottom;box-shadow:0 0 18px #d8b44a33}
+    .reveal.is-in .rung .bar{animation:barUp .8s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(var(--i) * 90ms)}
+    @keyframes barUp{from{transform:scaleY(0)}}
+    .rung b{color:var(--gold-2);font-size:13px;font-weight:900}
+    .rung small{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+    .ladder p{margin:12px 0 0;color:var(--muted);font-size:12.5px;line-height:1.6}
+
+    /* pin grid */
+    .pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:4px}
+    .pin{display:grid;justify-items:center;gap:2px;padding:12px 6px;border:1px solid var(--line-soft);border-radius:14px;background:#100e0c;transition:transform .2s var(--ease),border-color .2s var(--ease)}
+    .pin:hover{transform:translateY(-3px) scale(1.03);border-color:var(--c)}
+    .pin span{font-weight:800;font-size:14px}
+    .pin b{color:var(--c);font-size:16px;font-weight:900}
+    .pin small{color:var(--muted);font-size:10.5px}
+    .reveal.is-in .pin{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i) * 40ms)}
+
+    .final{margin-top:28px;padding:18px;border:1px solid var(--line-gold);border-radius:18px;background:linear-gradient(120deg,#2a2111,#14110e 60%);color:var(--ink-2);font-size:14px;line-height:1.75}
+    .final b{color:var(--gold-2)}
+    code{padding:2px 7px;border:1px solid #d8b44a2e;border-radius:7px;background:#211b12;color:#f6e7bf;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+    .no-result{display:none;padding:28px;border:1px dashed var(--line);border-radius:16px;color:var(--muted);text-align:center}
+    .no-result.show{display:block}
+    .hidden-by-search{display:none!important}
+
+    /* scroll reveal */
+    .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+    .reveal.is-in{opacity:1;transform:none}
+    .cards .reveal{transition-delay:calc(var(--i,0) * 60ms)}
+    @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+
+    .toast{position:fixed;left:50%;bottom:calc(var(--tabbar-h) + 26px);z-index:130;transform:translateX(-50%);padding:9px 16px;border:1px solid #d8b44a66;border-radius:999px;background:#1f1813f2;color:var(--ink);font-size:13.5px;font-weight:600;box-shadow:0 10px 30px #000a;animation:rise .3s var(--ease) both}
+    @media(min-width:761px){.toast{bottom:28px}}
+
     @media(max-width:760px){
-      .wrap{width:min(100% - 22px,1000px);padding-top:12px}
-      .hero-content{align-items:flex-start;flex-direction:column;gap:12px}
-      .overview{justify-content:flex-start}
-      .subtitle{margin-left:0}
-      .section{padding:16px 0}
-      td:first-child{width:150px}
+      .wrap{width:calc(100% - 24px)}
+      .four{gap:6px}
+      .four a{padding:12px 4px 10px;border-radius:14px}
+      .four .ico{font-size:22px}
+      .four small{display:none}
+      .howto{grid-template-columns:1fr;gap:12px}
+      .cards{grid-template-columns:1fr}
+      .tools{flex-wrap:wrap}
+      .tabs{width:100%}
+      .search{flex-basis:100%}
+      .rungs{height:130px;gap:4px}
+      .rung b{font-size:12px}
+      .rung small{font-size:10px}
     }
   </style>
 </head>
 <body>
+  <header class="topnav">
+    <div class="topnav-inner">
+      <a class="topnav-brand" href="/" aria-label="4S to Silver Challenge หน้าแรก">
+        <span class="nav-mark" aria-hidden="true">4S</span>
+        <span class="topnav-title"><strong>4S to Silver</strong><small>Challenge</small></span>
+      </a>
+      <nav class="topnav-links" aria-label="เมนูหลัก">
+        <a href="/" title="ดูอันดับคะแนนทุกคน"><span class="nav-ico" aria-hidden="true">🏆</span><span>Rank</span></a>
+        <a href="/missions" title="ดูภารกิจประจำเดือน"><span class="nav-ico" aria-hidden="true">💎</span><span>Missions</span></a>
+        <a href="/profile" title="ดูโปรไฟล์และคำสั่งวันนี้"><span class="nav-ico" aria-hidden="true">👤</span><span>Profile</span></a>
+        <a href="/todo" title="To Do List กดคำสั่งเช็คลิสต์"><span class="nav-ico" aria-hidden="true">✅</span><span>To Do</span></a>
+        <a href="/rules" title="กติกาและคะแนน" aria-current="page"><span class="nav-ico" aria-hidden="true">📜</span><span>Rules</span></a>
+      </nav>
+    </div>
+  </header>
   <main class="wrap">
-    <header class="hero">
-      <div class="hero-top">
-        <h1>4S to Silver Challenge</h1>
-        <a class="home" href="/missions">💎 Missions</a>
-        <a class="home" href="/profile">👤 Profile</a>
-        <a class="home" href="/">🏆 ดูอันดับคะแนนทุกคน</a>
-      </div>
-      <div class="hero-content">
-        <div class="hero-copy">
-          <p>สะสมคะแนนรายเดือน ครบทั้ง 4 ด้านของการเติบโต: สินค้า · คน · ความสำเร็จ · พัฒนา</p>
-        </div>
-        <nav class="overview" aria-label="ภาพรวม 4S เลือกหมวดเพื่อดูรายละเอียด">
-          <a href="#s1" aria-label="S1 สินค้า"><strong>S1</strong><span>สินค้า</span></a>
-          <a href="#s2" aria-label="S2 คน"><strong>S2</strong><span>คน</span></a>
-          <a href="#s3" aria-label="S3 ความสำเร็จ"><strong>S3</strong><span>ความสำเร็จ</span></a>
-          <a href="#s4" aria-label="S4 พัฒนา"><strong>S4</strong><span>พัฒนา</span></a>
-        </nav>
-      </div>
+    <header class="head rise">
+      <p class="eyebrow">📜 กติกา 4S</p>
+      <h1><span>4S</span> to Silver Challenge</h1>
+      <p>สะสมคะแนนรายเดือน ครบทั้ง 4 ด้านของการเติบโต: สินค้า · คน · ความสำเร็จ · พัฒนา</p>
     </header>
 
-    <section class="section s1" id="s1">
-      <div class="section-head"><div class="badge">S1</div><h2>สินค้า</h2></div>
-      <p class="subtitle">สะสม PV จากคำสั่ง /ppv ภายในเดือนเดียวกัน ระบบให้คะแนนเมื่อยอดสะสมข้ามแต่ละเกณฑ์</p>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>คำสั่ง</th><th>ความหมาย / เงื่อนไข</th><th>คะแนน</th></tr></thead>
-          <tbody>
-            <tr><td><code>/ppv &lt;จำนวน PV&gt;</code></td><td>รายงาน PV สินค้าเพื่อสะสมยอดทั้งเดือน <span class="evidence">ต้องส่งรูปตามคำสั่ง</span></td><td>600 PV +1; 3,000 PV +4 เพิ่มเติม; จากนั้นทุก 3,000 PV ถึง 15,000 PV เพิ่ม +5</td></tr>
-            <tr><td><code>/s1</code></td><td>นำเสนอสินค้าให้รายชื่อใหม่ <span class="evidence">ต้องส่งรูปตามคำสั่ง</span></td><td>+1 ต่อครั้ง</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="note">เกณฑ์ PV ที่เพิ่มคะแนน: 600 (+1), 3,000 (+4), 6,000 (+5), 9,000 (+5), 12,000 (+5) และ 15,000 (+5) คะแนนที่ได้จากเกณฑ์รวมสูงสุด 25 คะแนน</p>
+    <nav class="four" aria-label="ภาพรวม 4S เลือกหมวดเพื่อดูรายละเอียด">
+      <a href="#s1" aria-label="S1 สินค้า"><span class="ico" aria-hidden="true">📦</span><strong>S1</strong><span class="t">สินค้า</span><small>PV · นำเสนอสินค้า</small></a>
+      <a href="#s2" aria-label="S2 คน"><span class="ico" aria-hidden="true">🤝</span><strong>S2</strong><span class="t">คน</span><small>โทร · คนใหม่ · สมัคร</small></a>
+      <a href="#s3" aria-label="S3 ความสำเร็จ"><span class="ico" aria-hidden="true">🏅</span><strong>S3</strong><span class="t">ความสำเร็จ</span><small>เลื่อนพิน</small></a>
+      <a href="#s4" aria-label="S4 พัฒนา"><span class="ico" aria-hidden="true">🌱</span><strong>S4</strong><span class="t">พัฒนา</span><small>อ่าน · ประชุม · ทบทวน</small></a>
+    </nav>
+
+    <section class="howto panel reveal" aria-label="วิธีบันทึกคะแนน">
+      <div class="step"><span class="step-num">1</span><div><b>พิมพ์คำสั่งในกลุ่ม</b><small>ใส่จำนวนหรือประเภทก่อน แล้วตามด้วยรายละเอียด เช่น <code>/opp onsite คุณเอ</code></small></div></div>
+      <div class="step"><span class="step-num">2</span><div><b>📸 ส่งรูปในข้อความถัดไป</b><small>เฉพาะคำสั่งที่มีป้าย “ต้องส่งรูป” ระบบจะบันทึกคะแนนเมื่อได้รูป</small></div></div>
+      <div class="step"><span class="step-num">3</span><div><b>รับคะแนนทันที</b><small>บอทตอบกลับพร้อมคะแนนสะสม และอันดับอัปเดตในหน้า Rank</small></div></div>
+      <div class="howto-foot"><span>แตะคำสั่งในการ์ดเพื่อคัดลอกไปวางในกลุ่มได้เลย</span><a href="/todo">✅ ไม่อยากพิมพ์? ใช้ To Do List</a></div>
     </section>
 
-    <section class="section s2" id="s2">
-      <div class="section-head"><div class="badge">S2</div><h2>คนและการเพิ่มคน</h2></div>
-      <p class="subtitle">ทุกคำสั่งในหมวด S2 ต้องส่งรูปตาม ระบบจึงจะบันทึกคะแนน</p>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>คำสั่ง</th><th>ความหมาย / เงื่อนไข</th><th>คะแนน</th></tr></thead>
-          <tbody>
-            <tr><td><code>/for &lt;จำนวนสาย&gt;</code></td><td>โทรเช็ค FORM ระบุจำนวนสายที่โทร</td><td>+1 ต่อสาย (+N)</td></tr>
-            <tr><td><code>/opp online</code></td><td>มีคนใหม่เข้าระบบออนไลน์</td><td>+1</td></tr>
-            <tr><td><code>/opp onsite</code></td><td>มีคนใหม่เข้าระบบเรียนรู้ onsite</td><td>+2</td></tr>
-            <tr><td><code>/ABO</code></td><td>มีคนใหม่สมัครนักธุรกิจ</td><td>+5</td></tr>
-            <tr><td><code>/M</code></td><td>มีคนใหม่สมัครสมาชิก</td><td>+1</td></tr>
-            <tr><td><code>/s2</code></td><td>สปอนเซอร์เล่า Business Model</td><td>+1</td></tr>
-          </tbody>
-        </table>
+    <div class="tools">
+      <nav class="tabs" aria-label="ไปยังหมวด">
+        <a href="#s1" data-s="s1">S1 สินค้า</a>
+        <a href="#s2" data-s="s2">S2 คน</a>
+        <a href="#s3" data-s="s3">S3 พิน</a>
+        <a href="#s4" data-s="s4">S4 พัฒนา</a>
+        <a href="#other" data-s="other">อื่นๆ</a>
+      </nav>
+      <label class="search"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">ค้นหาคำสั่ง</span><input id="search" type="search" placeholder="ค้นหาคำสั่ง เช่น book, โทร, พิน" autocomplete="off"></label>
+    </div>
+    <p class="no-result" id="no-result">ไม่พบคำสั่งที่ค้นหา</p>
+
+    <!-- S1 -->
+    <section class="sec s1" id="s1" data-section>
+      <div class="sec-head reveal"><span class="sec-badge">S1</span><h2>สินค้า</h2></div>
+      <p class="sec-sub reveal">สะสม PV จากคำสั่ง /ppv ภายในเดือนเดียวกัน ระบบให้คะแนนเมื่อยอดสะสมข้ามแต่ละเกณฑ์</p>
+      <div class="cards">
+        <article class="cmd-card reveal" data-keywords="ppv pv สินค้า ยอด">
+          <div class="cmd-top"><button class="copy" type="button" data-copy="/ppv 600">/ppv &lt;จำนวน PV&gt;</button><span class="pts">ตามเกณฑ์</span></div>
+          <p class="cmd-desc">รายงาน PV สินค้าเพื่อสะสมยอดทั้งเดือน · 600 PV +1; 3,000 PV +4 เพิ่มเติม; จากนั้นทุก 3,000 PV ถึง 15,000 PV เพิ่ม +5</p>
+          <div class="cmd-tags"><span class="tag photo">📸 ต้องส่งรูปตามคำสั่ง</span></div>
+        </article>
+        <article class="cmd-card reveal" data-keywords="s1 นำเสนอ สินค้า รายชื่อ">
+          <div class="cmd-top"><button class="copy" type="button" data-copy="/s1">/s1</button><span class="pts">+1 ต่อครั้ง</span></div>
+          <p class="cmd-desc">นำเสนอสินค้าให้รายชื่อใหม่</p>
+          <div class="cmd-tags"><span class="tag photo">📸 ต้องส่งรูปตามคำสั่ง</span><span class="tag">🎁 นับเข้าภารกิจรวม</span></div>
+        </article>
       </div>
-      <p class="note">ตัวอย่าง: พิมพ์ <code>/for 5</code> แล้วส่งรูปเพื่อบันทึก 5 สายโทรเช็ค FORM ได้ +5 คะแนน</p>
+      <div class="ladder reveal" data-keywords="ppv pv เกณฑ์">
+        <h3>📈 เกณฑ์ PV ที่เพิ่มคะแนน</h3>
+        <div class="rungs" role="img" aria-label="เกณฑ์ PV: 600 ได้ +1, 3,000 ได้ +4, 6,000 ได้ +5, 9,000 ได้ +5, 12,000 ได้ +5, 15,000 ได้ +5">
+          <div class="rung" style="--i:0"><b>+1</b><span class="bar" style="--h:12%"></span><small>600</small></div>
+          <div class="rung" style="--i:1"><b>+4</b><span class="bar" style="--h:28%"></span><small>3,000</small></div>
+          <div class="rung" style="--i:2"><b>+5</b><span class="bar" style="--h:44%"></span><small>6,000</small></div>
+          <div class="rung" style="--i:3"><b>+5</b><span class="bar" style="--h:60%"></span><small>9,000</small></div>
+          <div class="rung" style="--i:4"><b>+5</b><span class="bar" style="--h:76%"></span><small>12,000</small></div>
+          <div class="rung" style="--i:5"><b>+5</b><span class="bar" style="--h:92%"></span><small>15,000</small></div>
+        </div>
+        <p>เกณฑ์ PV ที่เพิ่มคะแนน: 600 (+1), 3,000 (+4), 6,000 (+5), 9,000 (+5), 12,000 (+5) และ 15,000 (+5) คะแนนที่ได้จากเกณฑ์รวมสูงสุด 25 คะแนน</p>
+      </div>
     </section>
 
-    <section class="section s3" id="s3">
-      <div class="section-head"><div class="badge">S3</div><h2>ความสำเร็จจากการเลื่อนพิน</h2></div>
-      <p class="subtitle">ใช้คำสั่งได้ทุกวัน ระบุพินที่มูฟเพิ่มหลายรายการต่อท้าย /pin ได้ ระบบรวมคะแนนให้</p>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>คำสั่ง</th><th>พินที่มูฟเพิ่ม</th><th>คะแนน</th></tr></thead>
-          <tbody>
-            <tr><td rowspan="6"><code>/pin &lt;พิน...&gt;</code></td><td>3%, 6%, 9%, 12%, 15%, 18%, 21%</td><td>+1, +2, +3, +4, +5, +6, +7 ตามลำดับ</td></tr>
-            <tr><td>Elite</td><td>+1</td></tr>
-            <tr><td>Elite+</td><td>+2</td></tr>
-            <tr><td>TP</td><td>+2</td></tr>
-            <tr><td>TP+</td><td>+4</td></tr>
-            <tr><td>TYong, TJoe</td><td>+1 ต่อพิน</td></tr>
-          </tbody>
-        </table>
+    <!-- S2 -->
+    <section class="sec s2" id="s2" data-section>
+      <div class="sec-head reveal"><span class="sec-badge">S2</span><h2>คนและการเพิ่มคน</h2></div>
+      <p class="sec-sub reveal">ทุกคำสั่งในหมวด S2 ต้องส่งรูปตาม ระบบจึงจะบันทึกคะแนน</p>
+      <div class="cards">
+        <article class="cmd-card reveal" data-keywords="for โทร form สาย">
+          <div class="cmd-top"><button class="copy" type="button" data-copy="/for 5">/for &lt;จำนวนสาย&gt;</button><span class="pts">+1 ต่อสาย (+N)</span></div>
+          <p class="cmd-desc">โทรเช็ค FORM ระบุจำนวนสายที่โทร</p>
+          <div class="cmd-tags"><span class="tag photo">📸 ต้องส่งรูป</span></div>
+        </article>
+        <article class="cmd-card reveal" data-keywords="opp online ออนไลน์ คนใหม่">
+          <div class="cmd-top"><button class="copy" type="button" data-copy="/opp online">/opp online</button><span class="pts">+1</span></div>
+          <p class="cmd-desc">มีคนใหม่เข้าระบบออนไลน์</p>
+          <div class="cmd-tags"><span class="tag photo">📸 ต้องส่งรูป</span></div>
+        </article>
+        <article class="cmd-card reveal" data-keywords="opp onsite คนใหม่ เรียนรู้">
+          <div class="cmd-top"><button class="copy" type="button" data-copy="/opp onsite">/opp onsite</button><span class="pts">+2</span></div>
+          <p class="cmd-desc">มีคนใหม่เข้าระบบเรียนรู้ onsite</p>
+          <div class="cmd-tags"><span class="tag photo">📸 ต้องส่งรูป</span><span class="tag">💼 นับเข้าภารกิจรวม</span></div>
+        </article>
+        <article class="cmd-card reveal" data-keywords="abo สมัคร นักธุรกิจ">
+          <div class="cmd-top"><button class="copy" type="button" data-copy="/ABO">/ABO</button><span class="pts">+5</span></div>
+          <p class="cmd-desc">มีคนใหม่สมัครนักธุรกิจ</p>
+          <div class="cmd-tags"><span class="tag photo">📸 ต้องส่งรูป</span></div>
+        </article>
+        <article class="cmd-card reveal" data-keywords="m สมัคร สมาชิก member">
+          <div class="cmd-top"><button class="copy" type="button" data-copy="/M">/M</button><span class="pts">+1</span></div>
+          <p class="cmd-desc">มีคนใหม่สมัครสมาชิก</p>
+          <div class="cmd-tags"><span class="tag photo">📸 ต้องส่งรูป</span></div>
+        </article>
+        <article class="cmd-card reveal" data-keywords="s2 สปอนเซอร์ business model เล่าธุรกิจ">
+          <div class="cmd-top"><button class="copy" type="button" data-copy="/s2">/s2</button><span class="pts">+1</span></div>
+          <p class="cmd-desc">สปอนเซอร์เล่า Business Model</p>
+          <div class="cmd-tags"><span class="tag photo">📸 ต้องส่งรูป</span><span class="tag">💼 นับเข้าภารกิจรวม</span></div>
+        </article>
       </div>
-      <p class="note">ตัวอย่าง: <code>/pin 3% 6% Elite TP+</code> รวมเป็น +8 คะแนน</p>
+      <p class="example reveal" data-keywords="for โทร ตัวอย่าง"><b>ตัวอย่าง:</b> พิมพ์ <button class="copy" type="button" data-copy="/for 5">/for 5</button> แล้วส่งรูปเพื่อบันทึก 5 สายโทรเช็ค FORM ได้ +5 คะแนน</p>
     </section>
 
-    <section class="section s4" id="s4">
-      <div class="section-head"><div class="badge">S4</div><h2>พัฒนาตัวเอง</h2></div>
-      <p class="subtitle">คะแนนรายวันจำกัดตามเงื่อนไขของแต่ละคำสั่ง ส่วน /follow และ /hm ให้คะแนนผู้ที่ทำกิจกรรมนั้น</p>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>คำสั่ง</th><th>ความหมาย / เงื่อนไข</th><th>คะแนน</th></tr></thead>
-          <tbody>
-            <tr><td><code>/link</code></td><td>ส่งได้หลายครั้ง ไม่มีจำกัดจำนวนต่อวัน</td><td>+0.5 ต่อคำสั่ง</td></tr>
-            <tr><td><code>/book</code> หรือ <code>/book 10</code></td><td>อ่านหนังสืออย่างน้อย 10 หน้าต่อวัน ส่งได้วันละ 1 ครั้ง (ระบุจำนวนหน้าได้)</td><td>+0.5 ต่อวัน</td></tr>
-            <tr><td><code>/product</code></td><td>ใช้สินค้า ส่งได้วันละ 1 ครั้ง</td><td>+0.1 ต่อวัน</td></tr>
-            <tr><td><code>/ct</code></td><td>เข้าประชุม Center หรือ Beyond และแชร์ After ส่งได้วันละ 1 ครั้ง</td><td>+1 ต่อวัน</td></tr>
-            <tr><td><code>/follow</code></td><td>โทรติดตาม DL/ลูกค้าเรื่องสินค้า และอัปเดตในกลุ่มอัปไลน์</td><td>+1 ให้ผู้โทร</td></tr>
-            <tr><td><code>/hm</code></td><td>นัดคนมาเข้าร่วม HM และเล่า HM</td><td>+1 ให้ผู้ที่นัดคนมา และ +1 ให้ผู้เล่า</td></tr>
-            <tr><td><code>/s4</code></td><td>อัปเดตงานและปรึกษาอัปไลน์ผ่านการโทรหรือพบกัน <span class="evidence">ต้องส่งรูปตามคำสั่ง</span></td><td>+1</td></tr>
-            <tr><td><code>/dm</code></td><td>ทบทวนเป้าหมายและวิเคราะห์งานรายวันลงกลุ่มอัปไลน์ ส่งได้วันละ 1 ครั้ง <span class="evidence">ส่งรูปหลักฐานเพื่อรับ +1 คะแนน</span></td><td>+1 ต่อวัน</td></tr>
-          </tbody>
-        </table>
+    <!-- S3 -->
+    <section class="sec s3" id="s3" data-section>
+      <div class="sec-head reveal"><span class="sec-badge">S3</span><h2>ความสำเร็จจากการเลื่อนพิน</h2></div>
+      <p class="sec-sub reveal">ใช้คำสั่งได้ทุกวัน ระบุพินที่มูฟเพิ่มหลายรายการต่อท้าย /pin ได้ ระบบรวมคะแนนให้</p>
+      <article class="cmd-card wide reveal" data-keywords="pin พิน elite tp tyong tjoe เลื่อน">
+        <div class="cmd-top"><button class="copy" type="button" data-copy="/pin ">/pin &lt;พิน...&gt;</button><span class="pts">ตามพินที่มูฟเพิ่ม</span></div>
+        <div class="pins" aria-label="คะแนนแต่ละพิน">
+          <div class="pin" style="--i:0"><span>3%</span><b>+1</b></div>
+          <div class="pin" style="--i:1"><span>6%</span><b>+2</b></div>
+          <div class="pin" style="--i:2"><span>9%</span><b>+3</b></div>
+          <div class="pin" style="--i:3"><span>12%</span><b>+4</b></div>
+          <div class="pin" style="--i:4"><span>15%</span><b>+5</b></div>
+          <div class="pin" style="--i:5"><span>18%</span><b>+6</b></div>
+          <div class="pin" style="--i:6"><span>21%</span><b>+7</b></div>
+          <div class="pin" style="--i:7"><span>Elite</span><b>+1</b></div>
+          <div class="pin" style="--i:8"><span>Elite+</span><b>+2</b></div>
+          <div class="pin" style="--i:9"><span>TP</span><b>+2</b></div>
+          <div class="pin" style="--i:10"><span>TP+</span><b>+4</b></div>
+          <div class="pin" style="--i:11"><span>TYong, TJoe</span><b>+1</b><small>ต่อพิน</small></div>
+        </div>
+        <p class="cmd-desc" style="color:var(--muted);font-size:12.5px">3%, 6%, 9%, 12%, 15%, 18%, 21% ได้ +1, +2, +3, +4, +5, +6, +7 ตามลำดับ</p>
+      </article>
+      <p class="example reveal" data-keywords="pin ตัวอย่าง"><b>ตัวอย่าง:</b> <button class="copy" type="button" data-copy="/pin 3% 6% Elite TP+">/pin 3% 6% Elite TP+</button> รวมเป็น +8 คะแนน</p>
+    </section>
+
+    <!-- S4 -->
+    <section class="sec s4" id="s4" data-section>
+      <div class="sec-head reveal"><span class="sec-badge">S4</span><h2>พัฒนาตัวเอง</h2></div>
+      <p class="sec-sub reveal">คะแนนรายวันจำกัดตามเงื่อนไขของแต่ละคำสั่ง ส่วน /follow และ /hm ให้คะแนนผู้ที่ทำกิจกรรมนั้น</p>
+      <div class="cards">
+        <article class="cmd-card reveal" data-keywords="link ลิงก์ พัฒนา">
+          <div class="cmd-top"><button class="copy" type="button" data-copy="/link">/link</button><span class="pts">+0.5 ต่อคำสั่ง</span></div>
+          <p class="cmd-desc">ส่งได้หลายครั้ง ไม่มีจำกัดจำนวนต่อวัน</p>
+          <div class="cmd-tags"><span class="tag free">♾️ ไม่จำกัดต่อวัน</span></div>
+        </article>
+        <article class="cmd-card reveal" data-keywords="book อ่าน หนังสือ หน้า">
+          <div class="cmd-top"><button class="copy" type="button" data-copy="/book 10">/book หรือ /book 10</button><span class="pts">+0.5 ต่อวัน</span></div>
+          <p class="cmd-desc">อ่านหนังสืออย่างน้อย 10 หน้าต่อวัน ส่งได้วันละ 1 ครั้ง (ระบุจำนวนหน้าได้)</p>
+          <div class="cmd-tags"><span class="tag daily">📅 วันละ 1 ครั้ง</span></div>
+        </article>
+        <article class="cmd-card reveal" data-keywords="product ใช้สินค้า">
+          <div class="cmd-top"><button class="copy" type="button" data-copy="/product">/product</button><span class="pts">+0.1 ต่อวัน</span></div>
+          <p class="cmd-desc">ใช้สินค้า ส่งได้วันละ 1 ครั้ง</p>
+          <div class="cmd-tags"><span class="tag daily">📅 วันละ 1 ครั้ง</span></div>
+        </article>
+        <article class="cmd-card reveal" data-keywords="ct ประชุม center beyond after">
+          <div class="cmd-top"><button class="copy" type="button" data-copy="/ct">/ct</button><span class="pts">+1 ต่อวัน</span></div>
+          <p class="cmd-desc">เข้าประชุม Center หรือ Beyond และแชร์ After ส่งได้วันละ 1 ครั้ง</p>
+          <div class="cmd-tags"><span class="tag daily">📅 วันละ 1 ครั้ง</span></div>
+        </article>
+        <article class="cmd-card reveal" data-keywords="follow โทร ติดตาม dl ลูกค้า">
+          <div class="cmd-top"><button class="copy" type="button" data-copy="/follow">/follow</button><span class="pts">+1 ให้ผู้โทร</span></div>
+          <p class="cmd-desc">โทรติดตาม DL/ลูกค้าเรื่องสินค้า และอัปเดตในกลุ่มอัปไลน์</p>
+        </article>
+        <article class="cmd-card reveal" data-keywords="hm นัด เล่า">
+          <div class="cmd-top"><button class="copy" type="button" data-copy="/hm">/hm</button><span class="pts">+1 / +1</span></div>
+          <p class="cmd-desc">นัดคนมาเข้าร่วม HM และเล่า HM · +1 ให้ผู้ที่นัดคนมา และ +1 ให้ผู้เล่า</p>
+        </article>
+        <article class="cmd-card reveal" data-keywords="s4 อัปเดต ปรึกษา อัปไลน์">
+          <div class="cmd-top"><button class="copy" type="button" data-copy="/s4">/s4</button><span class="pts">+1</span></div>
+          <p class="cmd-desc">อัปเดตงานและปรึกษาอัปไลน์ผ่านการโทรหรือพบกัน</p>
+          <div class="cmd-tags"><span class="tag photo">📸 ต้องส่งรูปตามคำสั่ง</span></div>
+        </article>
+        <article class="cmd-card reveal" data-keywords="dm ทบทวน เป้าหมาย วิเคราะห์">
+          <div class="cmd-top"><button class="copy" type="button" data-copy="/dm">/dm</button><span class="pts">+1 ต่อวัน</span></div>
+          <p class="cmd-desc">ทบทวนเป้าหมายและวิเคราะห์งานรายวันลงกลุ่มอัปไลน์ ส่งได้วันละ 1 ครั้ง</p>
+          <div class="cmd-tags"><span class="tag photo">📸 ส่งรูปหลักฐานเพื่อรับ +1 คะแนน</span><span class="tag daily">📅 วันละ 1 ครั้ง</span></div>
+        </article>
       </div>
     </section>
-    <p class="note">ทุกคำสั่งสามารถพิมพ์รายละเอียดต่อท้ายได้ โดยคำสั่งที่ต้องระบุจำนวนหรือประเภทให้ใส่ข้อมูลนั้นก่อน เช่น <code>/ppv 600 ยอดเดือนนี้</code> หรือ <code>/opp onsite คุณเอ</code> ส่งรูปเฉพาะคำสั่งที่ระบุว่าต้องแนบรูป โดยพิมพ์คำสั่งก่อนแล้วส่งรูปในข้อความถัดไป คะแนนและอันดับรวมตามข้อมูลที่บันทึกในเดือนนั้น</p>
+
+    <!-- other -->
+    <section class="sec other" id="other" data-section>
+      <div class="sec-head reveal"><span class="sec-badge">ℹ️</span><h2>คำสั่งอื่นๆ ในกลุ่ม</h2></div>
+      <p class="sec-sub reveal">ดูคะแนนและเปิดหน้าเว็บได้จากในกลุ่ม LINE (ไม่ได้คะแนน)</p>
+      <div class="cards">
+        <article class="cmd-card reveal" data-keywords="score คะแนน"><div class="cmd-top"><button class="copy" type="button" data-copy="/score">/score</button></div><p class="cmd-desc">ดูคะแนนของตัวเอง</p></article>
+        <article class="cmd-card reveal" data-keywords="rank อันดับ top"><div class="cmd-top"><button class="copy" type="button" data-copy="/rank">/rank</button></div><p class="cmd-desc">ดู Top 3 พร้อมความคืบหน้าภารกิจรวม</p></article>
+        <article class="cmd-card reveal" data-keywords="profile โปรไฟล์"><div class="cmd-top"><button class="copy" type="button" data-copy="/profile">/profile</button></div><p class="cmd-desc">รับลิงก์หน้า Profile ของตัวเอง</p></article>
+        <article class="cmd-card reveal" data-keywords="todo to do เช็คลิสต์"><div class="cmd-top"><button class="copy" type="button" data-copy="/todo">/todo</button></div><p class="cmd-desc">รับลิงก์ To Do List กดคำสั่งแบบเช็คลิสต์</p></article>
+        <article class="cmd-card reveal" data-keywords="mission ภารกิจ"><div class="cmd-top"><button class="copy" type="button" data-copy="/mission">/mission</button></div><p class="cmd-desc">เปิดหน้าภารกิจล่าสมบัติ</p></article>
+        <article class="cmd-card reveal" data-keywords="rules help กติกา ช่วยเหลือ"><div class="cmd-top"><button class="copy" type="button" data-copy="/help">/help · /rules</button></div><p class="cmd-desc">ดูรายการคำสั่งทั้งหมด / ลิงก์หน้ากติกานี้</p></article>
+      </div>
+    </section>
+
+    <p class="final reveal">ทุกคำสั่งสามารถพิมพ์รายละเอียดต่อท้ายได้ โดยคำสั่งที่ต้องระบุจำนวนหรือประเภทให้ใส่ข้อมูลนั้นก่อน เช่น <code>/ppv 600 ยอดเดือนนี้</code> หรือ <code>/opp onsite คุณเอ</code> <b>ส่งรูปเฉพาะคำสั่งที่ระบุว่าต้องแนบรูป</b> โดยพิมพ์คำสั่งก่อนแล้วส่งรูปในข้อความถัดไป คะแนนและอันดับรวมตามข้อมูลที่บันทึกในเดือนนั้น</p>
   </main>
+  <script>
+    // scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    document.querySelectorAll('.cards').forEach((group) => [...group.children].forEach((el, i) => el.style.setProperty('--i', i)));
+    if('IntersectionObserver' in window){
+      const io = new IntersectionObserver((entries) => entries.forEach((entry) => {
+        if(entry.isIntersecting){ entry.target.classList.add('is-in'); io.unobserve(entry.target); }
+      }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      reveals.forEach((el) => io.observe(el));
+    }else{
+      reveals.forEach((el) => el.classList.add('is-in'));
+    }
+
+    // active tab follows scroll
+    const tabs = [...document.querySelectorAll('.tabs a')];
+    const sections = [...document.querySelectorAll('[data-section]')];
+    function updateActive(){
+      const offset = Math.max(180, innerHeight * 0.4);
+      let current = sections[0];
+      for(const section of sections){ if(section.getBoundingClientRect().top - offset <= 0 && !section.hidden) current = section; }
+      tabs.forEach((tab) => tab.classList.toggle('is-active', tab.dataset.s === current.id));
+    }
+    addEventListener('scroll', updateActive, { passive: true });
+    updateActive();
+
+    // copy command
+    function toast(message){
+      document.querySelector('.toast')?.remove();
+      const el = Object.assign(document.createElement('div'), { className: 'toast', role: 'status', textContent: message });
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1800);
+    }
+    document.addEventListener('click', async (event) => {
+      const button = event.target.closest('.copy');
+      if(!button) return;
+      const text = button.dataset.copy;
+      try {
+        await navigator.clipboard.writeText(text);
+        button.classList.add('copied');
+        setTimeout(() => button.classList.remove('copied'), 1400);
+        toast(`คัดลอก ${text.trim()} แล้ว วางในกลุ่ม LINE ได้เลย`);
+      } catch {
+        toast(`พิมพ์ ${text.trim()} ในกลุ่ม LINE`);
+      }
+    });
+
+    // search
+    const search = document.getElementById('search');
+    search.addEventListener('input', () => {
+      const q = search.value.trim().toLowerCase();
+      let shown = 0;
+      document.querySelectorAll('[data-keywords]').forEach((el) => {
+        const hay = `${el.dataset.keywords} ${el.textContent}`.toLowerCase();
+        const match = !q || hay.includes(q);
+        el.classList.toggle('hidden-by-search', !match);
+        if(match){ shown++; el.classList.add('is-in'); }
+      });
+      sections.forEach((section) => {
+        const any = !q || section.querySelector('[data-keywords]:not(.hidden-by-search)');
+        section.hidden = !any;
+      });
+      document.getElementById('no-result').classList.toggle('show', !!q && shown === 0);
+      updateActive();
+    });
+  </script>
+  <script src="/static/music.js" defer></script>
 </body>
 </html>
