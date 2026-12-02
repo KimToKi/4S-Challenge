@@ -649,7 +649,7 @@ async function getMonthEvents(mk) {
   while (true) {
     const { data, error } = await supabase
       .from('events')
-      .select('id, user_id, display_name, command, detail, points, timestamp')
+      .select('id, user_id, display_name, command, detail, points, timestamp, month_key')
       .eq('month_key', mk)
       .order('id', { ascending: true })
       .range(offset, offset + pageSize - 1);
@@ -1046,7 +1046,9 @@ async function getTop10(mk, limit = 10) {
     s1: roundTo(pointsByUser.get(row.user_id)?.s1 || 0, 2),
     s2: roundTo(pointsByUser.get(row.user_id)?.s2 || 0, 2),
     s3: roundTo(pointsByUser.get(row.user_id)?.s3 || 0, 2),
-    s4: roundTo(pointsByUser.get(row.user_id)?.s4 || 0, 2)
+    s4: roundTo(pointsByUser.get(row.user_id)?.s4 || 0, 2),
+    // ไฟเป็นสถานะสด จึงแสดงเฉพาะเดือนปัจจุบัน เดือนที่จบไปแล้วไม่มีไฟ
+    ...(mk === monthKey() ? { fires: firesByUser.get(row.user_id) || { s1: false, s2: false, s3: false, s4: false, rank: false } } : {})
   }))), getBusinessOwnerStatuses(data, mk), firesByUser);
   return (limit > 0 ? ranked.slice(0, limit) : ranked)
     .map((r) => ({ ...r, points: roundTo(r.points, 2) }));
@@ -1205,13 +1207,25 @@ function deriveMonthKey(row) {
 
 async function getDistinctMonths() {
   await dbReady;
-  const { data, error } = await supabase
-    .from('events')
-    .select('month_key, timestamp');
-  if (error) throw new Error(error.message || 'Failed to load months');
-  const unique = Array.from(new Set((data || [])
-    .map((row) => deriveMonthKey(row))
-    .filter(Boolean)));
+  // Supabase ส่งกลับได้ครั้งละไม่เกิน 1000 แถว ต้องดึงเป็นหน้าๆ ไม่งั้นเดือนหลังๆ จะหายจากรายการ
+  const pageSize = 1000;
+  const months = new Set();
+  let offset = 0;
+  while (true) {
+    const { data, error } = await supabase
+      .from('events')
+      .select('id, month_key, timestamp')
+      .order('id', { ascending: true })
+      .range(offset, offset + pageSize - 1);
+    if (error) throw new Error(error.message || 'Failed to load months');
+    for (const row of data || []) {
+      const key = deriveMonthKey(row);
+      if (key) months.add(key);
+    }
+    if (!data || data.length < pageSize) break;
+    offset += pageSize;
+  }
+  const unique = Array.from(months);
   unique.sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
   return unique;
 }

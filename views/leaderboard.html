@@ -48,6 +48,12 @@
     .refresh{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:#ffffff06;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s var(--ease)}
     .refresh:hover{color:var(--ink);border-color:var(--gold)}
     .refresh .spin{display:inline-block;transition:transform .6s var(--ease)}
+    .head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .period{position:relative;display:inline-flex}
+    .period select{appearance:none;-webkit-appearance:none;min-height:40px;padding:8px 34px 8px 14px;border:1px solid var(--gold);border-radius:999px;background:#d8b44a14;color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+    .period select:focus{outline:none;box-shadow:0 0 0 3px #d8b44a2a}
+    .period select option{background:#1b1713;color:var(--ink)}
+    .period::after{content:"⌄";position:absolute;right:14px;top:50%;transform:translateY(-62%);color:var(--gold-2);pointer-events:none}
     .refresh.is-loading .spin{animation:spin .8s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
 
@@ -221,9 +227,14 @@
     <header class="head rise">
       <div>
         <h1>Leader Board <span>4S to Silver</span></h1>
-        <p class="sub">คะแนนสะสมของทุกคน · แตะชื่อเพื่อดูรายละเอียด S1–S4 และ Level</p>
+        <p class="sub"><span id="period-sub">คะแนนสะสมของทุกคน</span> · แตะชื่อเพื่อดูรายละเอียด S1–S4 และ Level</p>
       </div>
-      <button type="button" class="refresh" id="refresh" aria-label="รีเฟรชข้อมูลล่าสุด"><span class="spin" aria-hidden="true">↻</span> รีเฟรช</button>
+      <div class="head-actions">
+        <label class="period"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">เลือกช่วงคะแนน</span>
+          <select id="period"><option value="cumulative">🏆 คะแนนสะสม</option></select>
+        </label>
+        <button type="button" class="refresh" id="refresh" aria-label="รีเฟรชข้อมูลล่าสุด"><span class="spin" aria-hidden="true">↻</span> รีเฟรช</button>
+      </div>
     </header>
 
     <section aria-labelledby="countdown-title" class="rise">
@@ -281,7 +292,7 @@
       s3: { label: 'S3', name: 'S3 ความสำเร็จ', title: 'Pin Champion' },
       s4: { label: 'S4', name: 'S4 พัฒนา', title: 'Growth Champion' }
     };
-    const board = { rows: [], displayRows: [], categoryScores: {}, qualifyingScore: null, sort: 'points', query: '', open: new Set(), animated: false };
+    const board = { rows: [], displayRows: [], categoryScores: {}, qualifyingScore: null, sort: 'points', query: '', open: new Set(), animated: false, period: 'cumulative', currentMonth: null, loadId: 0 };
 
     function h(tag, attrs = {}, ...children){
       const el = document.createElement(tag);
@@ -508,12 +519,17 @@
     async function loadLeaderboard(){
       const refresh = $('refresh');
       refresh.classList.add('is-loading');
+      const loadId = ++board.loadId;
       try {
-        const params = new URLSearchParams({ scope: 'cumulative', limit: 0 });
+        const params = board.period === 'cumulative'
+          ? new URLSearchParams({ scope: 'cumulative', limit: 0 })
+          : new URLSearchParams({ ym: board.period, limit: 0 });
+        updatePeriodText();
         const [res, countdownRes] = await Promise.all([
           fetch(`/top10?${params.toString()}`, { cache: 'no-store' }),
           fetch('/countdown', { cache: 'no-store' })
         ]);
+        if(loadId !== board.loadId) return; // มีการเลือกช่วงใหม่ระหว่างโหลด
         if(!res.ok) throw new Error('โหลดอันดับไม่สำเร็จ');
         const payload = await res.json();
         try {
@@ -535,7 +551,8 @@
         board.qualifyingScore = Number.isFinite(topScore) ? topScore * 0.6 : null;
         qualificationEl.replaceChildren('🎯 คะแนนขั้นต่ำผ่านเกณฑ์ (60% ของคะแนนสูงสุด):', h('strong', {}, board.qualifyingScore != null ? board.qualifyingScore.toFixed(1) : '—'), 'คะแนน');
         if(rows.some((row) => row.businessOwner?.firstCircle)){
-          qualificationEl.append(h('span', { class: 'circle-note' }, '👑 First Circle เดือนนี้ (ABO ≥ 4 และ M ≥ 5) ขึ้นอันดับ 1 ทันที'));
+          const circleMonth = board.period === 'cumulative' || board.period === board.currentMonth ? 'เดือนนี้' : `เดือน${monthLabel(board.period)}`;
+          qualificationEl.append(h('span', { class: 'circle-note' }, `👑 First Circle ${circleMonth} (ABO ≥ 4 และ M ≥ 5) ขึ้นอันดับ 1 ทันที`));
         }
         board.categoryScores = Object.fromEntries(CATEGORIES.map((category) => [category,
           rows.map((row) => Number(row[category])).filter((score) => Number.isFinite(score) && score > 0)]));
@@ -557,7 +574,7 @@
         console.error(error);
         $('list').replaceChildren(h('li', { class: 'empty-state' }, error.message || 'โหลดอันดับไม่สำเร็จ'));
       } finally {
-        refresh.classList.remove('is-loading');
+        if(loadId === board.loadId) refresh.classList.remove('is-loading');
       }
     }
 
@@ -574,6 +591,54 @@
     });
     $('refresh').addEventListener('click', () => { board.animated = false; loadLeaderboard(); });
 
+    // ===== เลือกดูคะแนนสะสม หรือรายเดือน (?ym=YYYY-MM ในลิงก์เพื่อแชร์ได้) =====
+    function monthLabel(ym){
+      const [y, m] = String(ym).split('-').map(Number);
+      if(!y || !m) return ym;
+      return new Date(y, m - 1, 1).toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
+    }
+    function updatePeriodText(){
+      const sub = $('period-sub');
+      if(board.period === 'cumulative'){ sub.textContent = 'คะแนนสะสมของทุกคน'; return; }
+      sub.textContent = board.period === board.currentMonth
+        ? `คะแนนเดือน${monthLabel(board.period)} (เดือนปัจจุบัน)`
+        : `คะแนนที่จบเดือน${monthLabel(board.period)}`;
+    }
+    function addPeriodOption(ym, suffix = ''){
+      const select = $('period');
+      if([...select.options].some((option) => option.value === ym)) return;
+      select.append(h('option', { value: ym }, `📅 ${monthLabel(ym)}${suffix}`));
+    }
+    async function loadPeriods(){
+      try {
+        const res = await fetch('/months', { cache: 'no-store' });
+        if(!res.ok) return;
+        const { months = [], current } = await res.json();
+        board.currentMonth = current || null;
+        months.filter((ym) => /^\d{4}-\d{2}$/.test(ym))
+          .forEach((ym) => addPeriodOption(ym, ym === current ? ' (เดือนนี้)' : ''));
+        if(board.period !== 'cumulative') addPeriodOption(board.period);
+        $('period').value = board.period;
+        updatePeriodText();
+      } catch (error) {
+        console.error('Months load error:', error);
+      }
+    }
+    $('period').addEventListener('change', (event) => {
+      board.period = event.target.value;
+      board.open.clear();
+      board.animated = false;
+      const url = new URL(location.href);
+      if(board.period === 'cumulative') url.searchParams.delete('ym'); else url.searchParams.set('ym', board.period);
+      history.replaceState(null, '', url);
+      loadLeaderboard();
+    });
+
+    const initialYm = new URLSearchParams(location.search).get('ym');
+    board.period = /^\d{4}-\d{2}$/.test(initialYm || '') ? initialYm : 'cumulative';
+    if(board.period !== 'cumulative') addPeriodOption(board.period);
+    $('period').value = board.period;
+    loadPeriods();
     loadLeaderboard();
   </script>
   <script src="/static/music.js" defer></script>
