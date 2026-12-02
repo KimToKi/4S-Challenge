@@ -94,6 +94,20 @@ app.listen(PORT, () => {
   console.log(`🚀 Server running on http://localhost:${PORT}`);
 });
 
+// Keep-alive: Render free plan sleeps after 15 min without inbound traffic.
+// Ping our own public URL every 10 min so the service stays awake.
+// RENDER_EXTERNAL_URL is set by Render automatically; KEEP_ALIVE_URL overrides it; KEEP_ALIVE=off disables.
+const keepAliveBase = process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL;
+if (keepAliveBase && process.env.KEEP_ALIVE !== 'off') {
+  const axios = require('axios');
+  const pingUrl = `${keepAliveBase.replace(/\/+$/, '')}/webhook`;
+  setInterval(() => {
+    axios.get(pingUrl, { timeout: 30000 })
+      .catch((err) => console.warn('Keep-alive ping failed:', err?.message));
+  }, 10 * 60 * 1000);
+  console.log(`💓 Keep-alive ping every 10 min: ${pingUrl}`);
+}
+
 // Weekly push via cron
 const weeklyCron = process.env.WEEKLY_CRON || '0 9 * * 1';
 const weeklyTz = process.env.WEEKLY_TZ || 'Asia/Bangkok';
