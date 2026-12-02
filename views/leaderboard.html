@@ -617,7 +617,15 @@
         board.currentMonth = current || null;
         months.filter((ym) => /^\d{4}-\d{2}$/.test(ym))
           .forEach((ym) => addPeriodOption(ym, ym === current ? ' (เดือนนี้)' : ''));
-        if(board.period !== 'cumulative') addPeriodOption(board.period);
+        if(board.period !== 'cumulative' && board.period !== current && !months.includes(board.period)){
+          // เดือนในลิงก์ไม่มีในรายการ (เช่น ก่อนเริ่ม 4S) กลับไปดูคะแนนสะสม
+          $('period').querySelector(`option[value="${board.period}"]`)?.remove();
+          board.period = 'cumulative';
+          const url = new URL(location.href); url.searchParams.delete('ym'); history.replaceState(null, '', url);
+          $('period').value = board.period;
+          loadLeaderboard();
+          return;
+        }
         $('period').value = board.period;
         updatePeriodText();
       } catch (error) {
@@ -638,8 +646,9 @@
     board.period = /^\d{4}-\d{2}$/.test(initialYm || '') ? initialYm : 'cumulative';
     if(board.period !== 'cumulative') addPeriodOption(board.period);
     $('period').value = board.period;
-    loadPeriods();
-    loadLeaderboard();
+    // ถ้าลิงก์ระบุเดือน รอเช็กรายการเดือนก่อน (เดือนที่ไม่มีแล้วจะกลับไปคะแนนสะสมเอง)
+    if(board.period === 'cumulative'){ loadPeriods(); loadLeaderboard(); }
+    else loadPeriods().then(() => { if(board.period !== 'cumulative') loadLeaderboard(); });
   </script>
   <script src="/static/music.js" defer></script>
 </body>

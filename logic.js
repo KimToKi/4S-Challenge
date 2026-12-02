@@ -1220,7 +1220,8 @@ async function getDistinctMonths() {
     if (error) throw new Error(error.message || 'Failed to load months');
     for (const row of data || []) {
       const key = deriveMonthKey(row);
-      if (key) months.add(key);
+      // นับเฉพาะตั้งแต่เดือนที่เริ่ม 4S Challenge (คะแนนเก่าก่อนหน้านั้นไม่ใช้แล้ว)
+      if (key && key >= CUMULATIVE_RANKING_START_MONTH) months.add(key);
     }
     if (!data || data.length < pageSize) break;
     offset += pageSize;
@@ -1855,7 +1856,7 @@ async function top10Handler(req, res) {
       const { startMonth, data } = await getCumulativeTop10(Number.isFinite(limit) ? limit : 10);
       return res.json({ meta: { scope: 'cumulative', since: startMonth }, data });
     }
-    const targetMonth = /^\d{4}-\d{2}$/.test(ym) ? ym : monthKey();
+    const targetMonth = /^\d{4}-\d{2}$/.test(ym) && ym >= CUMULATIVE_RANKING_START_MONTH ? ym : monthKey();
     const data = await getTop10(targetMonth, Number.isFinite(limit) ? limit : 10);
     res.json({ meta: { scope: 'month', ym: targetMonth }, data });
   } catch (err) {
@@ -1882,7 +1883,7 @@ async function profileHandler(req, res) {
       || activityDateValue.toISOString().slice(0, 10) !== activityDate) {
       return res.status(400).json({ error: 'A valid activity_date is required' });
     }
-    const targetMonth = /^\d{4}-\d{2}$/.test(ym) ? ym : monthKey();
+    const targetMonth = /^\d{4}-\d{2}$/.test(ym) && ym >= CUMULATIVE_RANKING_START_MONTH ? ym : monthKey();
     const currentMonth = monthKey();
     const fiscalYear = getFiscalYearRange(currentMonth);
     const events = await getMonthEvents(targetMonth);
