@@ -17,6 +17,7 @@ const {
 } = require('./logic');
 const {
   todoConfigHandler,
+  todoCheckHandler,
   todoDataHandler,
   todoPlanHandler,
   todoSubmitHandler
@@ -81,6 +82,7 @@ app.get('/todo/config', todoConfigHandler);
 app.get('/todo/data', todoDataHandler);
 app.put('/todo/plan', todoJson, todoPlanHandler);
 app.post('/todo/submit', todoJson, todoSubmitHandler);
+app.post('/todo/check', todoJson, todoCheckHandler);
 
 // Static pages
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'views', 'leaderboard.html')));

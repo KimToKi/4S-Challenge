@@ -324,6 +324,66 @@
     .badge.is-won{border-color:#ff8b3266;background:linear-gradient(180deg,#2a1a10,#0f0d0b)}
     .badge.is-won .b-ico{filter:drop-shadow(0 0 8px #ff8b32aa);opacity:1}
     .badge.is-won small{color:#ffc27a}
+    /* ===== จัดแผนแบบมินิมอล + แผนรายสัปดาห์ ===== */
+    .week-tabs{display:grid;grid-template-columns:1.6fr repeat(7,1fr);gap:4px;margin-top:16px;padding:4px;border:1px solid var(--line);border-radius:14px;background:#0f0d0b}
+    .wk{position:relative;min-height:38px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+    .wk[aria-selected="true"]{background:linear-gradient(145deg,#fff8,var(--level-accent));color:#14110e}
+    .wk.has-own::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--level-accent)}
+    .wk[aria-selected="true"].has-own::after{background:#14110e}
+    .wk.is-today:not([aria-selected="true"]){color:var(--ink);box-shadow:inset 0 0 0 1px var(--level-soft)}
+    .day-note{margin:10px 2px 0;color:var(--muted);font-size:12.5px}
+    .link-btn{padding:0;border:0;background:none;color:var(--level-accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+    .day-empty{display:grid;justify-items:center;gap:10px;margin-top:14px;padding:22px 16px;text-align:center}
+    .day-empty p{margin:0;font-weight:700}
+    .day-empty small{color:var(--muted)}
+    .edit-slot{padding:12px}
+    .edit-slot-head,.edit-slot-head{grid-template-columns:48px minmax(0,1fr) 104px 36px}
+    .edit-slot-head select,.edit-slot-head input{min-height:38px;padding:6px 8px;font-size:14px}
+    .edit-slot-head .icon-select{font-size:18px}
+    .edit-slot-head .slot-name{border-color:transparent;background:transparent;font-weight:800;font-size:16px}
+    .edit-slot-head .slot-name:focus{border-color:#5a4a2e;background:#0f0d0b}
+    .edit-slot-head .note-btn{grid-column:auto;width:36px;height:36px}
+    .edit-items{gap:6px;margin-top:10px}
+    .edit-item{display:block;padding:6px 6px 6px 8px;border-radius:12px}
+    .edit-item.custom{border-style:dashed}
+    .edit-item.is-priority{border-color:var(--level-accent);background:linear-gradient(90deg,var(--level-soft),#0f0d0b 70%);box-shadow:0 0 14px -4px var(--level-glow)}
+    .ei-row{display:grid;grid-template-columns:auto minmax(0,1fr) 34px 34px;gap:6px;align-items:center}
+    .ei-time{width:74px;min-height:34px;padding:4px 6px;border:1px solid var(--line-soft);border-radius:9px;background:#14110e;color:var(--ink);font:inherit;font-size:12.5px;font-variant-numeric:tabular-nums}
+    .ei-time:not(:focus):invalid,.ei-time[value=""]{color:var(--muted)}
+    .ei-time::-webkit-calendar-picker-indicator{display:none}
+    .ei-main{display:grid;min-width:0;padding:2px 4px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+    .ei-title{overflow:hidden;font-size:14px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+    .ei-sub{overflow:hidden;color:var(--muted);font-size:11.5px;text-overflow:ellipsis;white-space:nowrap}
+    .star{width:34px;height:34px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:19px;line-height:1;cursor:pointer}
+    .star.on{color:var(--level-accent);text-shadow:0 0 10px var(--level-glow)}
+    .edit-item .note-btn{width:34px;height:34px}
+    .ei-tools{display:grid;gap:8px;padding:8px 2px 4px}
+    .ei-tools .note-input{margin:0}
+    .ei-actions{display:flex;gap:6px;align-items:center}
+    .ei-actions .move-select{flex:1;min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:9px;background:#14110e;color:var(--ink-2);font:inherit;font-size:13px}
+    .ei-actions .del{margin-left:auto}
+    .edit-add{display:flex;gap:8px;margin-top:10px}
+    .edit-add .btn{flex:1}
+    @media(max-width:760px){.edit-slot-head{grid-template-columns:44px minmax(0,1fr) 96px 36px}.edit-slot-head .note-btn{grid-column:auto;justify-self:auto}}
+    /* Priority + งานส่วนตัว ในหน้าวันนี้ */
+    .prio-banner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:12px 14px;border:1px solid var(--level-accent);border-radius:16px;background:radial-gradient(160px 80px at 0% 50%,var(--level-soft),transparent 70%),linear-gradient(110deg,#2a2111,#14110e 70%);box-shadow:0 0 24px -6px var(--level-glow);color:var(--ink);font:inherit;text-align:left;cursor:pointer;animation:rise .4s var(--ease) both}
+    .prio-banner.is-done{border-color:#7bd88f88;box-shadow:0 0 24px -8px #7bd88f88}
+    .pb-ico{font-size:26px;filter:drop-shadow(0 0 8px var(--level-glow))}
+    .pb-text{display:grid;min-width:0}
+    .pb-text small{color:var(--level-accent);font-size:11px;font-weight:800;letter-spacing:.04em}
+    .pb-text b{overflow:hidden;font-size:16px;text-overflow:ellipsis;white-space:nowrap}
+    .prio-banner.is-done .pb-text b{text-decoration:line-through;text-decoration-color:#ffffff50}
+    .pb-time{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+    .item.is-priority{border-color:var(--level-accent);background:linear-gradient(100deg,color-mix(in srgb,var(--level-accent) 16%,#16120e),#14110e 75%);box-shadow:0 0 0 1px var(--level-soft),0 12px 28px -14px var(--level-glow)}
+    .item.is-priority .item-label{font-size:16px}
+    .item.is-priority.is-done{opacity:.75}
+    .prio-tag{font-size:16px}
+    .item-sub .tm{color:var(--ink-2);font-weight:700;font-variant-numeric:tabular-nums}
+    .item-sub .tm + .cmd::before,.item-sub .tm + .own::before{content:"·";margin-right:6px;color:var(--muted)}
+    .item.custom{border-style:dashed}
+    .item.custom .own{color:var(--muted);font-size:11.5px}
+    .item.custom.is-checked .check{border-color:#7bd88f;background:#1f4a2a;color:#9be3a9}
+    .item.custom.is-done{cursor:pointer}
   </style>
 </head>
 <body>
@@ -426,6 +486,8 @@
         </section>
       </section>
       <section id="plan-view" aria-label="จัดแผนเช็คลิสต์" hidden>
+        <div class="week-tabs" id="week-tabs" role="tablist" aria-label="เลือกวันที่จะจัดแผน"></div>
+        <div id="day-note"></div>
         <div id="editor" class="editor"></div>
         <div class="edit-footer">
           <button type="button" class="btn" id="add-slot">+ เพิ่มช่วงเวลา</button>
@@ -448,7 +510,8 @@
     const state = {
       token: null, liff: null, catalog: [], byCommand: new Map(), plan: null, savedPlanJson: '',
       today: { done: {}, pendingPhotos: [], todayPoints: 0, date: '' }, user: null,
-      mode: 'today', selected: new Set(), drafts: new Map(), quick: [], submitting: false
+      mode: 'today', selected: new Set(), drafts: new Map(), quick: [], submitting: false,
+      customDone: new Set(), editDay: 'base'
     };
     const $ = (id) => document.getElementById(id);
     const SLOT_ICONS = ['🌅', '☀️', '🌤️', '🌇', '🌙', '🕒', '🏃', '📞', '📚', '💼', '☕', '🔥'];
@@ -544,6 +607,7 @@
         try { if(data.user?.userId) localStorage.setItem('myUserId', data.user.userId); } catch {}
         state.plan = data.plan;
         state.savedPlanJson = JSON.stringify(data.plan);
+        state.customDone = new Set(data.customDone || []);
         state.today = data.today;
         state.dm = data.dm || null;
         applyLevel(data.level);
@@ -608,7 +672,19 @@
     }
 
     // ---------- Helpers ----------
-    const sortedSlots = () => [...(state.plan?.slots || [])].sort((a, b) => a.time.localeCompare(b.time));
+    // แผนของวันนี้: ถ้ามีแผนเฉพาะวันในสัปดาห์ใช้อันนั้น ไม่งั้นใช้แผนหลัก
+    function todayDow(){
+      const key = state.today?.date;
+      if(/^\d{4}-\d{2}-\d{2}$/.test(key || '')){ const [y, m, d] = key.split('-').map(Number); return String(new Date(Date.UTC(y, m - 1, d)).getUTCDay()); }
+      return String(new Date().getDay());
+    }
+    function todayPlan(){ return state.plan?.week?.[todayDow()] || state.plan; }
+    // ในแต่ละช่วง เรียงรายการตามเวลาที่ตั้ง (ไม่ตั้งเวลา = เวลาของช่วง) ลำดับเดิมคงไว้ถ้าเวลาเท่ากัน
+    const itemTime = (slot, item) => item.time || slot.time;
+    const sortedSlots = () => [...(todayPlan()?.slots || [])].sort((a, b) => a.time.localeCompare(b.time))
+      .map((slot) => ({ ...slot, items: slot.items.map((item, i) => [item, i])
+        .sort((a, b) => itemTime(slot, a[0]).localeCompare(itemTime(slot, b[0])) || a[1] - b[1]).map(([item]) => item) }));
+    const isCustomDone = (item) => state.customDone?.has(item.id);
     function nowMinutes(){ const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
     const toMinutes = (time) => { const [hh, mm] = time.split(':').map(Number); return hh * 60 + mm; };
     function currentSlotId(){
@@ -622,6 +698,7 @@
     // สถานะรายช่อง: คำสั่งที่ทำซ้ำได้ (เช่น /s1 สองช่อง) นับให้ทีละช่องตามลำดับในแผน
     // ทำแล้ว 1 ครั้ง = ช่องแรกขึ้น "ทำแล้ว" ช่องถัดไปยังว่าง ส่วนรายการวันละครั้งล็อกทุกช่องเหมือนเดิม
     function slotState(key, command){
+      if(!command){ const done = state.customDone?.has(key.split(':').pop()); return { done: done ? 1 : 0, waiting: 0, locked: Boolean(done) }; }
       const catalogItem = state.byCommand.get(command);
       const done = doneCount(command); const waiting = waitingCount(command);
       if(catalogItem?.daily) return { done, waiting, locked: done > 0 || waiting > 0 };
@@ -763,7 +840,37 @@
           h('div', { class: 'order' }, pending.map((command, index) => h('span', {}, `${index + 1}. ${command}`)))
         )) : '');
     }
+    const isPriority = (item) => Boolean(item?.id) && todayPlan()?.priority === item.id;
+    const timeTag = (item) => item.time ? h('span', { class: 'tm' }, `🕒 ${item.time}`) : null;
+    // งานส่วนตัว: แตะเพื่อติ๊ก บันทึกไว้ในเว็บ ไม่นับคะแนน ไม่ส่งเข้ากลุ่ม
+    function customCard(key, item){
+      const done = isCustomDone(item);
+      const card = h('article', { class: `item custom${done ? ' is-done is-checked' : ''}${isPriority(item) ? ' is-priority' : ''}`, 'data-id': item.id,
+        onclick: (event) => { if(!event.target.closest('.check')) card.querySelector('.check').click(); } },
+        h('button', { class: 'check', type: 'button', 'aria-pressed': done ? 'true' : 'false', 'aria-label': `${done ? 'ยกเลิกติ๊ก' : 'ติ๊กว่าทำแล้ว'} ${item.title}`,
+          onclick: () => toggleCustom(item, card) }, '✓'),
+        h('div', { class: 'item-body' },
+          h('div', { class: 'item-label' }, item.title),
+          h('div', { class: 'item-sub' }, timeTag(item), h('span', { class: 'own' }, 'งานส่วนตัว · ไม่นับคะแนน'))),
+        h('div', { class: 'item-end' }, isPriority(item) ? h('span', { class: 'prio-tag' }, '🎯') : null));
+      return card;
+    }
+    async function toggleCustom(item, card){
+      const next = !isCustomDone(item);
+      next ? state.customDone.add(item.id) : state.customDone.delete(item.id);
+      renderTimeline(); renderHeader();
+      if(next){ const el = document.querySelector(`.item.custom[data-id="${CSS.escape(item.id)}"] .check`); if(el) burstAt(el); }
+      try {
+        const result = await api('/todo/check', { method: 'POST', body: JSON.stringify({ itemId: item.id, done: next }) });
+        state.customDone = new Set(result.customDone || []);
+      } catch(error) {
+        next ? state.customDone.delete(item.id) : state.customDone.add(item.id);
+        toast(error.message || 'บันทึกไม่สำเร็จ');
+      }
+      renderTimeline(); renderHeader();
+    }
     function itemCard(key, item, { removable = false } = {}){
+      if(item.custom) return customCard(key, item);
       const catalogItem = state.byCommand.get(item.command);
       if(!catalogItem) return null;
       const { done, waiting, locked } = slotState(key, item.command);
@@ -790,7 +897,7 @@
       const status = waiting
         ? h('span', { class: 'st wait' }, `⏳ รอรูป${waiting > 1 ? ` ×${waiting}` : ''}`)
         : done ? h('span', { class: 'st done' }, `✓ ทำแล้ว${done > 1 ? ` ×${done}` : ''}`) : null;
-      const card = h('article', { class: `item${selected ? ' is-selected' : ''}${locked ? ' is-done' : ''}`,
+      const card = h('article', { class: `item${selected ? ' is-selected' : ''}${locked ? ' is-done' : ''}${isPriority(item) ? ' is-priority' : ''}`,
         onclick: (event) => { if(!locked && !event.target.closest('button,input')) card.querySelector('.check').click(); } },
         h('button', {
           class: 'check', type: 'button', disabled: locked, 'aria-pressed': selected ? 'true' : 'false',
@@ -811,12 +918,13 @@
         h('div', { class: 'item-body' },
           h('div', { class: 'item-label' }, catalogItem.label),
           h('div', { class: 'item-sub' },
+            timeTag(item),
             h('span', { class: 'cmd' }, item.command),
             h('span', { class: 'pts' }, shortPoints),
             catalogItem.photo ? h('span', { class: 'ph', title: 'ต้องส่งรูปหลักฐานในกลุ่ม', 'aria-label': 'ต้องส่งรูปในกลุ่ม' }, '📸') : null),
           input),
         h('div', { class: 'item-end' },
-          status, noteBtn,
+          isPriority(item) ? h('span', { class: 'prio-tag', title: 'Priority วันนี้' }, '🎯') : null, status, noteBtn,
           removable ? h('button', { class: 'note-btn del', type: 'button', 'aria-label': 'ลบออก',
             onclick: () => { state.quick = state.quick.filter((q) => q.id !== item.id); state.selected.delete(key); renderQuick(); renderActionBar(); } }, '✕') : null)
       );
@@ -828,7 +936,20 @@
       const slots = sortedSlots();
       const current = currentSlotId();
       let passedCurrent = false;
-      timeline.replaceChildren(...(slots.length ? slots.map((slot, index) => {
+      const prioritySlot = slots.find((slot) => slot.items.some(isPriority));
+      const priorityItem = prioritySlot?.items.find(isPriority);
+      let banner = null;
+      if(priorityItem){
+        const key = `${prioritySlot.id}:${priorityItem.id}`;
+        const done = slotState(key, priorityItem.command).locked;
+        const title = priorityItem.custom ? priorityItem.title : (state.byCommand.get(priorityItem.command)?.label || priorityItem.command);
+        banner = h('button', { class: `prio-banner${done ? ' is-done' : ''}`, type: 'button',
+          onclick: () => document.querySelector('.item.is-priority')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) },
+          h('span', { class: 'pb-ico', 'aria-hidden': 'true' }, done ? '🏆' : '🎯'),
+          h('span', { class: 'pb-text' }, h('small', {}, done ? 'ทำ Priority วันนี้แล้ว!' : 'Priority วันนี้'), h('b', {}, title)),
+          h('span', { class: 'pb-time' }, itemTime(prioritySlot, priorityItem)));
+      }
+      timeline.replaceChildren(...(banner ? [banner] : []), ...(slots.length ? slots.map((slot, index) => {
         const isNow = slot.id === current;
         const isPast = !passedCurrent && !isNow && current !== null && toMinutes(slot.time) < toMinutes(slots.find((s) => s.id === current).time);
         if(isNow) passedCurrent = true;
@@ -887,7 +1008,7 @@
       $('actionbar-btn').textContent = '📤 ส่งเข้ากลุ่ม';
     }
     function selectedEntries(){
-      return allTodayItems().filter(({ key }) => state.selected.has(key)).map(({ key, item }) => ({
+      return allTodayItems().filter(({ key, item }) => !item.custom && state.selected.has(key)).map(({ key, item }) => ({
         key, command: item.command, text: draftText(key, item.text).trim(), catalogItem: state.byCommand.get(item.command)
       }));
     }
@@ -1114,45 +1235,111 @@
     $('streak-cal').addEventListener('click', () => { setFlip($('streak'), false); if(state.dm) openDmCalendar(); });
 
     // ---------- Plan editor ----------
+    const DOW_SHORT = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+    const DOW_FULL = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+    const WEEK_ORDER = ['1', '2', '3', '4', '5', '6', '0'];
+    // แผนที่กำลังแก้: "ทุกวัน" = แผนหลัก หรือแผนเฉพาะวันในสัปดาห์ (ถ้ายังไม่มี = null)
+    function editTarget(){ return state.editDay === 'base' ? state.plan : (state.plan?.week?.[state.editDay] || null); }
+    function renderWeekTabs(){
+      const today = todayDow();
+      const tabs = [['base', 'ทุกวัน']].concat(WEEK_ORDER.map((d) => [d, DOW_SHORT[d]]));
+      $('week-tabs').replaceChildren(...tabs.map(([day, label]) => {
+        const own = day !== 'base' && Boolean(state.plan?.week?.[day]);
+        return h('button', { type: 'button', role: 'tab', class: `wk${day === 'base' ? ' base' : ''}${own ? ' has-own' : ''}${day === today ? ' is-today' : ''}`,
+          'aria-selected': state.editDay === day ? 'true' : 'false',
+          'aria-label': day === 'base' ? 'แผนหลัก ใช้ทุกวัน' : `วัน${DOW_FULL[day]}${own ? ' มีแผนเฉพาะวัน' : ' ใช้แผนหลัก'}${day === today ? ' (วันนี้)' : ''}`,
+          onclick: () => { state.editDay = day; state.editOpen = null; renderEditor(); } }, label);
+      }));
+      const note = $('day-note');
+      if(state.editDay === 'base'){
+        const ownDays = WEEK_ORDER.filter((d) => state.plan?.week?.[d]);
+        note.replaceChildren(h('p', { class: 'day-note' }, ownDays.length
+          ? `แผนหลักใช้ทุกวัน ยกเว้นวัน${ownDays.map((d) => DOW_SHORT[d]).join(' ')} ที่มีแผนของตัวเอง`
+          : 'แผนหลักใช้ทุกวัน · แตะวันด้านบนเพื่อทำแผนเฉพาะวัน'));
+        return;
+      }
+      const day = state.editDay; const name = `วัน${DOW_FULL[day]}`;
+      if(!state.plan?.week?.[day]){
+        note.replaceChildren(h('div', { class: 'day-empty panel' },
+          h('p', {}, `${name}ใช้แผนหลักอยู่`),
+          h('button', { class: 'btn primary sm', type: 'button', onclick: () => {
+            state.plan.week = state.plan.week || {};
+            state.plan.week[day] = JSON.parse(JSON.stringify({ slots: state.plan.slots, priority: state.plan.priority }));
+            changed();
+          } }, `＋ ทำแผนเฉพาะ${name}`),
+          h('small', {}, 'คัดลอกแผนหลักมาเป็นจุดเริ่ม แล้วแก้ได้อิสระ')));
+        return;
+      }
+      note.replaceChildren(h('p', { class: 'day-note' }, `แผนเฉพาะ${name} `,
+        h('button', { class: 'link-btn', type: 'button', onclick: () => {
+          if(!confirmInline(`ลบแผนเฉพาะ${name} กลับไปใช้แผนหลัก?`)) return;
+          delete state.plan.week[day];
+          if(!Object.keys(state.plan.week).length) delete state.plan.week;
+          changed();
+        } }, 'ใช้แผนหลักแทน')));
+    }
+    function itemTitle(item){ return item.custom ? (item.title || 'งานใหม่') : (state.byCommand.get(item.command)?.label || item.command); }
     function renderEditor(){
+      renderWeekTabs();
       const editor = $('editor');
-      const slots = state.plan?.slots || [];
+      const plan = editTarget();
+      $('add-slot').hidden = !plan; $('reset-plan').hidden = !plan;
+      if(!plan){ editor.replaceChildren(); return; }
+      const slots = plan.slots || [];
       editor.replaceChildren(...slots.map((slot, slotIndex) => {
-        const iconSelect = h('select', { 'aria-label': 'ไอคอนช่วงเวลา', onchange: (e) => { slot.icon = e.target.value; changed(); } },
+        const iconSelect = h('select', { class: 'icon-select', 'aria-label': 'ไอคอนช่วงเวลา', onchange: (e) => { slot.icon = e.target.value; changed(); } },
           SLOT_ICONS.map((icon) => h('option', { value: icon, selected: icon === slot.icon }, icon)));
         if(!SLOT_ICONS.includes(slot.icon)) iconSelect.prepend(h('option', { value: slot.icon, selected: true }, slot.icon));
         return h('section', { class: 'edit-slot panel', style: `animation-delay:${slotIndex * 40}ms` },
           h('div', { class: 'edit-slot-head' },
             iconSelect,
-            h('input', { type: 'text', value: slot.label, maxlength: 40, 'aria-label': 'ชื่อช่วงเวลา', oninput: (e) => { slot.label = e.target.value; changed(false); } }),
-            h('input', { type: 'time', value: slot.time, 'aria-label': 'เวลา', onchange: (e) => { if(e.target.value){ slot.time = e.target.value; changed(); } } }),
-            h('button', { class: 'icon-btn del', type: 'button', 'aria-label': `ลบช่วง ${slot.label}`, onclick: () => {
-              if(slot.items.length && !confirmInline(`ลบช่วง “${slot.label}” และ ${slot.items.length} คำสั่งในช่วงนี้?`)) return;
-              state.plan.slots.splice(slotIndex, 1); changed(); } }, '🗑')),
+            h('input', { class: 'slot-name', type: 'text', value: slot.label, maxlength: 40, 'aria-label': 'ชื่อช่วงเวลา', oninput: (e) => { slot.label = e.target.value; changed(false); } }),
+            h('input', { class: 'slot-time-input', type: 'time', value: slot.time, 'aria-label': 'เวลาเริ่มช่วง', onchange: (e) => { if(e.target.value){ slot.time = e.target.value; changed(); } } }),
+            h('button', { class: 'note-btn del', type: 'button', 'aria-label': `ลบช่วง ${slot.label}`, onclick: () => {
+              if(slot.items.length && !confirmInline(`ลบช่วง “${slot.label}” และ ${slot.items.length} รายการในช่วงนี้?`)) return;
+              plan.slots.splice(slotIndex, 1); changed(); } }, '🗑')),
           h('div', { class: 'edit-items' }, slot.items.map((item, itemIndex) => {
-            const catalogItem = state.byCommand.get(item.command);
+            const catalogItem = item.custom ? null : state.byCommand.get(item.command);
+            const open = state.editOpen === item.id;
+            const prio = plan.priority === item.id;
             const moveSelect = h('select', { class: 'move-select', 'aria-label': 'ย้ายไปช่วงอื่น', onchange: (e) => {
-              const target = state.plan.slots.find((s) => s.id === e.target.value);
+              const target = plan.slots.find((s) => s.id === e.target.value);
               if(!target) return;
               if(target.items.length >= state.limits.maxItemsPerSlot){ toast('ช่วงนั้นเต็มแล้ว'); e.target.value = ''; return; }
               slot.items.splice(itemIndex, 1); target.items.push(item); changed(); } },
-              h('option', { value: '' }, '↪ ย้ายไป...'),
-              state.plan.slots.filter((s) => s.id !== slot.id).map((s) => h('option', { value: s.id }, `${s.icon} ${s.label} ${s.time}`)));
-            return h('div', { class: 'edit-item' },
-              h('div', {},
-                h('div', { class: 'item-top' }, h('code', { class: 'cmd' }, item.command), h('span', { class: 'item-label' }, catalogItem?.label || ''),
-                  catalogItem?.photo ? h('span', { class: 'tag photo' }, '📸') : null),
-                h('input', { class: 'note-input', type: 'text', maxlength: 200, value: item.text || '',
+              h('option', { value: '' }, '↪ ย้ายช่วง'),
+              plan.slots.filter((s) => s.id !== slot.id).map((s) => h('option', { value: s.id }, `${s.icon} ${s.label}`)));
+            const textInput = item.custom
+              ? h('input', { class: 'note-input', type: 'text', maxlength: 80, value: item.title || '', placeholder: 'ชื่องาน เช่น ออกกำลังกาย 30 นาที',
+                  'aria-label': 'ชื่องานส่วนตัว', oninput: (e) => { item.title = e.target.value; e.target.closest('.edit-item').querySelector('.ei-title').textContent = itemTitle(item); changed(false); } })
+              : h('input', { class: 'note-input', type: 'text', maxlength: 200, value: item.text || '',
                   placeholder: catalogItem?.input?.placeholder ? `ค่าเริ่มต้น: ${catalogItem.input.placeholder}` : 'ข้อความต่อท้ายเริ่มต้น (ไม่บังคับ)',
-                  'aria-label': `ข้อความเริ่มต้น ${item.command}`, oninput: (e) => { item.text = e.target.value; changed(false); } })),
-              h('div', { class: 'edit-tools' },
-                h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'เลื่อนขึ้น', disabled: itemIndex === 0, onclick: () => { [slot.items[itemIndex - 1], slot.items[itemIndex]] = [slot.items[itemIndex], slot.items[itemIndex - 1]]; changed(); } }, '↑'),
-                h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'เลื่อนลง', disabled: itemIndex === slot.items.length - 1, onclick: () => { [slot.items[itemIndex + 1], slot.items[itemIndex]] = [slot.items[itemIndex], slot.items[itemIndex + 1]]; changed(); } }, '↓'),
-                state.plan.slots.length > 1 ? moveSelect : null,
-                h('button', { class: 'icon-btn del', type: 'button', 'aria-label': `ลบ ${item.command}`, onclick: () => { slot.items.splice(itemIndex, 1); changed(); } }, '✕')));
+                  'aria-label': `ข้อความเริ่มต้น ${item.command}`, oninput: (e) => { item.text = e.target.value; changed(false); } });
+            return h('div', { class: `edit-item${open ? ' is-open' : ''}${prio ? ' is-priority' : ''}${item.custom ? ' custom' : ''}` },
+              h('div', { class: 'ei-row' },
+                h('input', { class: 'ei-time', type: 'time', value: item.time || '', 'aria-label': `เวลาทำ ${itemTitle(item)}`, title: 'เวลาทำ (ไม่ใส่ = ตามช่วง)',
+                  onchange: (e) => { if(e.target.value) item.time = e.target.value; else delete item.time; changed(); } }),
+                h('button', { class: 'ei-main', type: 'button', 'aria-expanded': open ? 'true' : 'false', onclick: () => { state.editOpen = open ? null : item.id; renderEditor(); } },
+                  h('span', { class: 'ei-title' }, itemTitle(item)),
+                  h('span', { class: 'ei-sub' }, item.custom ? 'งานส่วนตัว · ไม่นับคะแนน' : `${item.command}${item.text ? ` ${item.text}` : ''}${catalogItem?.photo ? ' · 📸' : ''}`)),
+                h('button', { class: `star${prio ? ' on' : ''}`, type: 'button', 'aria-pressed': prio ? 'true' : 'false', 'aria-label': prio ? 'ยกเลิก Priority' : 'ตั้งเป็น Priority ของวัน', title: 'Priority (เลือกได้ 1 รายการ)',
+                  onclick: () => { if(prio) delete plan.priority; else plan.priority = item.id; changed(); } }, prio ? '★' : '☆'),
+                h('button', { class: 'note-btn', type: 'button', 'aria-label': 'ตัวเลือกเพิ่มเติม', 'aria-expanded': open ? 'true' : 'false', onclick: () => { state.editOpen = open ? null : item.id; renderEditor(); } }, open ? '▴' : '⋯')),
+              open ? h('div', { class: 'ei-tools' },
+                textInput,
+                h('div', { class: 'ei-actions' },
+                  h('button', { class: 'note-btn', type: 'button', 'aria-label': 'เลื่อนขึ้น', disabled: itemIndex === 0, onclick: () => { [slot.items[itemIndex - 1], slot.items[itemIndex]] = [slot.items[itemIndex], slot.items[itemIndex - 1]]; changed(); } }, '↑'),
+                  h('button', { class: 'note-btn', type: 'button', 'aria-label': 'เลื่อนลง', disabled: itemIndex === slot.items.length - 1, onclick: () => { [slot.items[itemIndex + 1], slot.items[itemIndex]] = [slot.items[itemIndex], slot.items[itemIndex + 1]]; changed(); } }, '↓'),
+                  plan.slots.length > 1 ? moveSelect : null,
+                  h('button', { class: 'note-btn del', type: 'button', 'aria-label': `ลบ ${itemTitle(item)}`, onclick: () => { slot.items.splice(itemIndex, 1); if(plan.priority === item.id) delete plan.priority; changed(); } }, '✕'))) : null);
           })),
-          h('div', { class: 'edit-footer' },
-            h('button', { class: 'btn sm', type: 'button', disabled: slot.items.length >= state.limits.maxItemsPerSlot, onclick: () => openPicker(slot) }, '+ เพิ่มคำสั่ง')));
+          h('div', { class: 'edit-add' },
+            h('button', { class: 'btn sm', type: 'button', disabled: slot.items.length >= state.limits.maxItemsPerSlot, onclick: () => openPicker(slot) }, '+ คำสั่ง 4S'),
+            h('button', { class: 'btn sm ghost', type: 'button', disabled: slot.items.length >= state.limits.maxItemsPerSlot, onclick: () => {
+              const item = { id: uid(), custom: true, title: '' };
+              slot.items.push(item); state.editOpen = item.id; changed();
+              setTimeout(() => document.querySelector('.edit-item.is-open .note-input')?.focus(), 30);
+            } }, '+ งานอื่น')));
       }));
       $('add-slot').disabled = slots.length >= state.limits.maxSlots;
     }
@@ -1182,19 +1369,22 @@
         h('div', { class: 'sheet-actions', style: 'grid-template-columns:1fr;margin-top:16px' }, h('button', { class: 'btn', type: 'button', onclick: closeSheet }, 'ปิด')));
     }
     $('add-slot').addEventListener('click', () => {
-      state.plan.slots.push({ id: uid(), label: 'ช่วงใหม่', icon: '🕒', time: '15:00', items: [] });
+      const plan = editTarget(); if(!plan) return;
+      plan.slots.push({ id: uid(), label: 'ช่วงใหม่', icon: '🕒', time: '15:00', items: [] });
       changed();
       setTimeout(() => $('editor').lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
     });
     $('reset-plan').addEventListener('click', () => {
-      if(!confirmInline('แทนที่แผนปัจจุบันด้วยแผนตัวอย่าง?')) return;
-      state.plan = {
+      const plan = editTarget(); if(!plan) return;
+      if(!confirmInline('แทนที่แผนนี้ด้วยแผนตัวอย่าง?')) return;
+      delete plan.priority;
+      Object.assign(plan, {
         slots: [
           { id: uid(), label: 'เช้า', icon: '🌅', time: '07:00', items: [{ id: uid(), command: '/product', text: '' }, { id: uid(), command: '/book', text: '10' }, { id: uid(), command: '/link', text: '' }] },
           { id: uid(), label: 'กลางวัน', icon: '☀️', time: '12:00', items: [{ id: uid(), command: '/s1', text: '' }, { id: uid(), command: '/for', text: '' }, { id: uid(), command: '/follow', text: '' }] },
           { id: uid(), label: 'ค่ำ', icon: '🌙', time: '20:00', items: [{ id: uid(), command: '/s4', text: '' }, { id: uid(), command: '/dm', text: '' }] }
         ]
-      };
+      });
       changed();
     });
     async function savePlan(){

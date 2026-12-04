@@ -145,48 +145,100 @@ function cleanText(value, max = MAX_TEXT_LENGTH) {
   return String(value ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, max);
 }
 
-function sanitizePlan(input) {
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const MAX_CUSTOM_TITLE = 80;
+const CHECK_KEEP_DAYS = 62;
+
+// แผน 1 วัน: ช่วงเวลา + รายการ (คำสั่ง 4S หรือ "งานส่วนตัว" ที่ไม่นับคะแนน) + Priority 1 รายการ
+function sanitizeDayPlan(input) {
   const slots = Array.isArray(input?.slots) ? input.slots.slice(0, MAX_SLOTS) : [];
-  return {
+  const day = {
     slots: slots.map((slot, slotIndex) => ({
       id: cleanText(slot?.id, 40) || `slot-${slotIndex}`,
       label: cleanText(slot?.label, 40) || `ช่วงที่ ${slotIndex + 1}`,
       icon: cleanText(slot?.icon, 8) || '🕒',
-      time: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(slot?.time)) ? String(slot.time) : '09:00',
+      time: TIME_RE.test(String(slot?.time)) ? String(slot.time) : '09:00',
       items: (Array.isArray(slot?.items) ? slot.items : [])
-        .filter((item) => CATALOG_BY_COMMAND.has(item?.command))
+        .filter((item) => item?.custom ? cleanText(item?.title, MAX_CUSTOM_TITLE) : CATALOG_BY_COMMAND.has(item?.command))
         .slice(0, MAX_ITEMS_PER_SLOT)
-        .map((item, itemIndex) => ({
-          id: cleanText(item?.id, 40) || `${slotIndex}-${itemIndex}`,
-          command: item.command,
-          text: cleanText(item?.text)
-        }))
+        .map((item, itemIndex) => {
+          const base = { id: cleanText(item?.id, 40) || `${slotIndex}-${itemIndex}` };
+          if (TIME_RE.test(String(item?.time))) base.time = String(item.time);
+          if (item.custom) return { ...base, custom: true, title: cleanText(item.title, MAX_CUSTOM_TITLE) };
+          return { ...base, command: item.command, text: cleanText(item?.text) };
+        })
     }))
   };
+  const ids = new Set(day.slots.flatMap((slot) => slot.items.map((item) => item.id)));
+  if (ids.has(cleanText(input?.priority, 40))) day.priority = cleanText(input.priority, 40);
+  return day;
 }
 
-async function loadPlan(userId) {
+// แผนหลัก (ใช้ทุกวัน) + แผนเฉพาะวันในสัปดาห์ week["0".."6"] (0 = อาทิตย์)
+function sanitizePlan(input) {
+  const plan = sanitizeDayPlan(input);
+  const week = {};
+  for (let dow = 0; dow < 7; dow++) {
+    const day = input?.week?.[String(dow)];
+    if (day && Array.isArray(day.slots)) week[String(dow)] = sanitizeDayPlan(day);
+  }
+  if (Object.keys(week).length) plan.week = week;
+  return plan;
+}
+
+function sanitizeChecks(input) {
+  const checks = {};
+  const keys = Object.keys(input || {}).filter((key) => /^\d{4}-\d{2}-\d{2}$/.test(key)).sort().slice(-CHECK_KEEP_DAYS);
+  for (const key of keys) {
+    const ids = Array.isArray(input[key]) ? [...new Set(input[key].map((id) => cleanText(id, 40)).filter(Boolean))].slice(0, 100) : [];
+    if (ids.length) checks[key] = ids;
+  }
+  return checks;
+}
+
+async function loadPlanRow(userId) {
   await todoReady();
   const { data, error } = await supabase.from('todo_plans').select('plan').eq('user_id', userId).maybeSingle();
   if (error) throw new Error(error.message || 'Failed to load to-do plan');
-  if (!data?.plan) return { plan: DEFAULT_PLAN, isDefault: true };
-  try {
-    return { plan: sanitizePlan(JSON.parse(data.plan)), isDefault: false };
-  } catch (_) {
-    return { plan: DEFAULT_PLAN, isDefault: true };
-  }
+  if (!data?.plan) return null;
+  try { return JSON.parse(data.plan); } catch (_) { return null; }
 }
 
-async function savePlan(userId, plan) {
-  await todoReady();
-  const clean = sanitizePlan(plan);
+async function writePlanRow(userId, plan, checks) {
   const { error } = await supabase.from('todo_plans').upsert({
     user_id: userId,
-    plan: JSON.stringify(clean),
+    plan: JSON.stringify({ ...plan, checks }),
     updated_at: new Date().toISOString()
   });
   if (error) throw new Error(error.message || 'Failed to save to-do plan');
+}
+
+async function loadPlan(userId) {
+  const raw = await loadPlanRow(userId);
+  if (!raw) return { plan: DEFAULT_PLAN, isDefault: true, checks: {} };
+  return { plan: sanitizePlan(raw), isDefault: false, checks: sanitizeChecks(raw.checks) };
+}
+
+async function savePlan(userId, plan) {
+  const raw = await loadPlanRow(userId);
+  const clean = sanitizePlan(plan);
+  await writePlanRow(userId, clean, sanitizeChecks(raw?.checks));
   return clean;
+}
+
+// ติ๊กงานส่วนตัว (ไม่นับคะแนน ไม่ส่งเข้ากลุ่ม) เก็บไว้รายวัน
+async function setCustomCheck(userId, itemId, done) {
+  const id = cleanText(itemId, 40);
+  if (!id) throw Object.assign(new Error('ไม่พบรายการ'), { status: 400 });
+  const raw = await loadPlanRow(userId);
+  const plan = raw ? sanitizePlan(raw) : DEFAULT_PLAN;
+  const checks = sanitizeChecks(raw?.checks);
+  const today = localDateKey();
+  const set = new Set(checks[today] || []);
+  if (done) set.add(id); else set.delete(id);
+  checks[today] = [...set];
+  await writePlanRow(userId, plan, sanitizeChecks(checks));
+  return checks[today];
 }
 
 // ---------- Today status ----------
@@ -364,13 +416,13 @@ async function todoDataHandler(req, res) {
   try {
     res.set('Cache-Control', 'no-store');
     const user = await requireLineUser(req);
-    const [{ plan, isDefault }, today, level, dm] = await Promise.all([
+    const [{ plan, isDefault, checks }, today, level, dm] = await Promise.all([
       loadPlan(user.userId),
       getTodayStatus(user.userId),
       getFiscalPoints(user.userId).catch(() => ({ points: 0, fiscalYearLabel: '' })),
       getDmHistory(user.userId).catch((err) => { console.error('DM history error:', err?.message); return null; })
     ]);
-    res.json({ user: { userId: user.userId, name: user.name, picture: user.picture }, plan, isDefault, today, level, dm });
+    res.json({ user: { userId: user.userId, name: user.name, picture: user.picture }, plan, isDefault, today, level, dm, customDone: checks[today?.date || localDateKey()] || [] });
   } catch (err) {
     sendError(res, err);
   }
@@ -381,6 +433,16 @@ async function todoPlanHandler(req, res) {
     const user = await requireLineUser(req);
     const plan = await savePlan(user.userId, req.body?.plan);
     res.json({ plan });
+  } catch (err) {
+    sendError(res, err);
+  }
+}
+
+async function todoCheckHandler(req, res) {
+  try {
+    const user = await requireLineUser(req);
+    const customDone = await setCustomCheck(user.userId, req.body?.itemId, req.body?.done === true);
+    res.json({ customDone });
   } catch (err) {
     sendError(res, err);
   }
@@ -406,6 +468,7 @@ module.exports = {
   buildSubmitSummary,
   getDmHistory,
   sanitizePlan,
+  todoCheckHandler,
   todoConfigHandler,
   todoDataHandler,
   todoPlanHandler,
