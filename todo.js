@@ -204,10 +204,13 @@ async function getTodayStatus(userId) {
 
   const done = {};
   let todayPoints = 0;
+  const byCategory = { S1: 0, S2: 0, S3: 0, S4: 0 };
   for (const row of eventsResult.data || []) {
     if (localDateKey(new Date(row.timestamp)) !== today) continue;
     todayPoints += Number(row.points || 0);
     const command = String(row.command || '').trim().toLowerCase();
+    const category = CATALOG_BY_COMMAND.get(command)?.category;
+    if (category in byCategory) byCategory[category] += Number(row.points || 0);
     if (command === '/ppv' && !String(row.detail || '').startsWith('pv:')) continue;
     done[command] = (done[command] || 0) + 1;
   }
@@ -219,7 +222,8 @@ async function getTodayStatus(userId) {
       return null;
     }
   }).filter(Boolean);
-  return { date: today, done, pendingPhotos, todayPoints: Math.round(todayPoints * 100) / 100 };
+  for (const key of Object.keys(byCategory)) byCategory[key] = Math.round(byCategory[key] * 100) / 100;
+  return { date: today, done, pendingPhotos, todayPoints: Math.round(todayPoints * 100) / 100, byCategory };
 }
 
 // คะแนนสะสมปีบัญชี (ใช้กำหนดธีมตาม Level ในหน้า To Do เหมือนหน้า Profile)

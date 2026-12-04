@@ -230,12 +230,49 @@
     .stat .ring::before{inset:5px}
     .stat .ring strong{font-size:13px}
     .streak{cursor:pointer;border-color:#ff8b3255;background:radial-gradient(90px 60px at 50% 30%,#ff8b3222,transparent 70%),#0c0a0899;transition:transform .15s var(--ease),border-color .2s var(--ease)}
-    .streak:hover,.streak:active{transform:translateY(-2px);border-color:#ffb060}
-    .streak.is-cold{border-color:#7cc8ff44;background:radial-gradient(90px 60px at 50% 30%,#7cc8ff1c,transparent 70%),#0c0a0899}
+    .flip:hover .front.streak{border-color:#ffb060}
+    .is-cold .streak{border-color:#7cc8ff44;background:radial-gradient(90px 60px at 50% 30%,#7cc8ff1c,transparent 70%),#0c0a0899}
     .streak-flame{font-size:28px;line-height:1;filter:drop-shadow(0 0 8px #ff8b32aa);animation:flicker 2.4s ease-in-out infinite}
-    .streak.is-cold .streak-flame{filter:drop-shadow(0 0 8px #7cc8ff88);animation:none}
+    .is-cold .streak-flame{filter:drop-shadow(0 0 8px #7cc8ff88);animation:none}
+    .streak-best{font-size:15px}
+    .streak-best b{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+    .streak-best small{color:var(--muted);font-size:11px}
+        .flip-action{padding:4px 10px;border:1px solid #ff8b3266;border-radius:999px;background:#ff8b321f;color:#ffd08a;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
     @keyframes flicker{50%{transform:scale(1.1) rotate(-3deg)}}
     .hero-card .level-row{margin:12px 16px 0;text-align:left}
+    /* การ์ดพลิก 3D */
+    .flip{flex:1 1 0;max-width:150px;perspective:700px;cursor:pointer;border-radius:18px;-webkit-tap-highlight-color:transparent}
+    .flip:focus-visible{outline:2px solid var(--level-accent);outline-offset:3px}
+    .flip-inner{position:relative;display:grid;height:100%;transition:transform .7s cubic-bezier(.2,.9,.25,1.15);transform-style:preserve-3d}
+    .flip.is-flipped .flip-inner{transform:rotateY(180deg)}
+    .flip .face{grid-area:1/1;max-width:none;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+    .flip .face.back{transform:rotateY(180deg)}
+    .flip .face.back:not(.streak){border-color:color-mix(in srgb,var(--level-accent) 45%,transparent);background:radial-gradient(100px 70px at 50% 20%,var(--level-soft),transparent 70%),#0c0a08ee}
+    .flip-hint{position:absolute;top:6px;right:9px;color:var(--muted);font-size:11px;opacity:.55}
+    .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12px;font-variant-numeric:tabular-nums}
+    .cat-grid span{display:flex;justify-content:space-between;gap:6px;color:var(--muted)}
+    .cat-grid b{color:var(--ink);font-size:13px}
+    .cat-grid .is-top b{color:var(--level-accent)}
+    #plan-left{font-size:28px}
+    /* ฉลอง: เหรียญทองหมุน 3D + ประกายไฟ */
+    .fx-layer{position:fixed;inset:0;z-index:150;overflow:hidden;pointer-events:none;perspective:800px}
+    .fx{position:absolute;top:0;left:var(--x);width:var(--s);height:var(--s);animation:fall var(--dur) cubic-bezier(.3,.1,.6,1) var(--delay) both}
+    .fx.coin{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c8,#f0c84b 45%,#a8761c 100%);box-shadow:inset 0 0 0 2px #ffe99b88,0 0 10px #f0c84b88}
+    .fx.coin::after{content:"4S";position:absolute;inset:0;display:grid;place-items:center;color:#7a5410;font-size:calc(var(--s) * .38);font-weight:900}
+    .fx.spark{display:grid;place-items:center;font-size:var(--s);line-height:1}
+    @keyframes fall{
+      0%{transform:translate3d(0,-12vh,0) rotateX(0) rotateY(0);opacity:0}
+      8%{opacity:1}
+      100%{transform:translate3d(var(--dx),112vh,0) rotateX(var(--rx)) rotateY(var(--ry));opacity:.9}}
+    .streak-pop{position:fixed;inset:0;z-index:160;display:grid;place-items:center;align-content:center;gap:6px;background:radial-gradient(circle at 50% 42%,#ff8b3240,transparent 55%),#000d;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fadeIn .25s ease both;cursor:pointer}
+    .streak-pop .big{font-size:110px;line-height:1;filter:drop-shadow(0 0 30px #ff8b32);animation:flamePop .8s cubic-bezier(.2,1.6,.4,1) both,flicker 2.4s ease-in-out .8s infinite}
+    .streak-pop strong{font-size:44px;font-weight:900;color:#ffd08a;font-variant-numeric:tabular-nums;animation:numBump .5s cubic-bezier(.2,1.8,.4,1) .9s both}
+    .streak-pop p{margin:0;color:var(--ink-2);font-weight:700}
+    .streak-pop.out{animation:fadeOut .35s ease forwards}
+    @keyframes flamePop{0%{transform:scale(.2) translateY(60px);opacity:0}100%{transform:none;opacity:1}}
+    @keyframes numBump{0%{transform:scale(.4)}100%{transform:none}}
+    @keyframes fadeOut{to{opacity:0}}
+    @media(prefers-reduced-motion:reduce){.flip-inner{transition:none}}
     @media(prefers-reduced-motion:reduce){.cover-rays,.cover-stars,.streak-flame{animation:none}}
 
     /* ===== สตรีค /dm ===== */
@@ -300,18 +337,48 @@
         <span class="me-meta" id="chips" hidden><span id="chip-date"></span></span>
       </a>
       <div class="stats">
-        <div class="stat">
-          <div class="ring" id="ring" role="img" aria-label="ความคืบหน้าแผนวันนี้"><span><strong id="ring-value">0/0</strong></span></div>
-          <small>ทำแล้ววันนี้</small>
+        <div class="flip" id="flip-plan" role="button" tabindex="0" aria-pressed="false" aria-label="แตะเพื่อดูรายการที่เหลือ">
+          <div class="flip-inner">
+            <div class="face front stat">
+              <span class="flip-hint" aria-hidden="true">↻</span>
+              <div class="ring" id="ring" role="img" aria-label="ความคืบหน้าแผนวันนี้"><span><strong id="ring-value">0/0</strong></span></div>
+              <small>ทำแล้ววันนี้</small>
+            </div>
+            <div class="face back stat" aria-hidden="true">
+              <span class="stat-top"><b id="plan-left">0</b></span>
+              <small id="plan-left-label">รายการที่เหลือ</small>
+              <span class="forecast" id="plan-wait" hidden></span>
+            </div>
+          </div>
         </div>
-        <button type="button" class="stat streak" id="streak" hidden aria-haspopup="dialog">
-          <span class="stat-top"><span class="streak-flame" id="streak-flame" aria-hidden="true">🔥</span><b id="streak-count">0</b></span>
-          <small>สตรีค /dm</small>
-        </button>
-        <div class="stat">
-          <span class="stat-top"><span class="stat-ico" aria-hidden="true">⭐</span><b id="chip-points">0</b></span>
-          <small>คะแนนวันนี้</small>
-          <span class="forecast" id="forecast" hidden></span>
+        <div class="flip" id="streak" hidden role="button" tabindex="0" aria-pressed="false">
+          <div class="flip-inner">
+            <div class="face front stat streak">
+              <span class="flip-hint" aria-hidden="true">↻</span>
+              <span class="stat-top"><span class="streak-flame" id="streak-flame" aria-hidden="true">🔥</span><b id="streak-count">0</b></span>
+              <small>สตรีค /dm</small>
+            </div>
+            <div class="face back stat streak" aria-hidden="true">
+              <span class="streak-best">🏆 <b id="streak-best">0</b> <small>วัน</small></span>
+              <small>สตรีคสูงสุด</small>
+              <span class="forecast" id="streak-next"></span>
+              <button type="button" class="flip-action" id="streak-cal" tabindex="-1">📅 ปฏิทิน</button>
+            </div>
+          </div>
+        </div>
+        <div class="flip" id="flip-points" role="button" tabindex="0" aria-pressed="false" aria-label="แตะเพื่อดูคะแนนวันนี้แยกตาม S1 ถึง S4">
+          <div class="flip-inner">
+            <div class="face front stat">
+              <span class="flip-hint" aria-hidden="true">↻</span>
+              <span class="stat-top"><span class="stat-ico" aria-hidden="true">⭐</span><b id="chip-points">0</b></span>
+              <small>คะแนนวันนี้</small>
+              <span class="forecast" id="forecast" hidden></span>
+            </div>
+            <div class="face back stat" aria-hidden="true">
+              <span class="cat-grid" id="cat-grid"></span>
+              <small>วันนี้แยกตาม 4S</small>
+            </div>
+          </div>
         </div>
       </div>
       <div class="level-row" id="level-row" hidden>
@@ -618,7 +685,35 @@
       const pct = planItems.length ? Math.round(done / planItems.length * 100) : 0;
       $('ring').style.setProperty('--p', pct);
       $('ring').setAttribute('aria-label', `ทำแล้ว ${done} จาก ${planItems.length} รายการในแผนวันนี้`);
+      // หลังการ์ด: รายการที่เหลือ + คะแนนแยก S1–S4
+      const left = planItems.length - done;
+      $('plan-left').textContent = left > 0 ? String(left) : '🎉';
+      $('plan-left-label').textContent = left > 0 ? 'รายการที่เหลือ' : 'ครบแผนวันนี้แล้ว';
+      const waiting = (state.today.pendingPhotos || []).length;
+      $('plan-wait').hidden = !waiting;
+      $('plan-wait').textContent = `📸 รอรูป ${waiting}`;
+      const cats = state.today.byCategory || {};
+      const values = ['S1', 'S2', 'S3', 'S4'].map((key) => [key, Math.round(Number(cats[key] || 0) * 100) / 100]);
+      const top = Math.max(...values.map(([, v]) => v));
+      $('cat-grid').replaceChildren(...values.map(([key, v]) => h('span', { class: top > 0 && v === top ? 'is-top' : '' }, key, h('b', {}, String(v)))));
     }
+    // ---------- การ์ดพลิก 3D ----------
+    function setFlip(el, on){
+      el.classList.toggle('is-flipped', on);
+      el.setAttribute('aria-pressed', String(on));
+      el.querySelector('.front').setAttribute('aria-hidden', String(on));
+      el.querySelector('.back').setAttribute('aria-hidden', String(!on));
+      el.querySelectorAll('.flip-action').forEach((b) => { b.tabIndex = on ? 0 : -1; });
+      clearTimeout(el._flipTimer);
+      if(on) el._flipTimer = setTimeout(() => setFlip(el, false), 6000);
+    }
+    document.querySelectorAll('.flip').forEach((el) => {
+      el.addEventListener('click', (e) => { if(!e.target.closest('.flip-action')) setFlip(el, !el.classList.contains('is-flipped')); });
+      el.addEventListener('keydown', (e) => {
+        if(e.target !== el || (e.key !== 'Enter' && e.key !== ' ')) return;
+        e.preventDefault(); setFlip(el, !el.classList.contains('is-flipped'));
+      });
+    });
     function renderPhotoAlert(){
       const pending = state.today.pendingPhotos || [];
       $('photo-alert').replaceChildren(pending.length ? h('div', { class: 'photo-alert', role: 'note' },
@@ -820,19 +915,40 @@
         state.submitting = false;
       }
     }
+    // ฉลองส่งสำเร็จ: เหรียญทอง 4S หมุน 3D + ประกายไฟ ร่วงทั้งจอ
+    const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
     function celebrate(){
-      if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const card = document.querySelector('.sheet-card');
-      if(!card) return;
-      card.style.position = 'relative'; card.style.overflow = 'hidden';
-      for(let i = 0; i < 24; i++){
-        const piece = h('span', { 'aria-hidden': 'true' });
-        Object.assign(piece.style, { position: 'absolute', top: '-10px', left: `${Math.random() * 100}%`, width: '7px', height: '12px', borderRadius: '2px',
-          background: ['#d8b44a', '#ffe99b', '#a51e2b', '#fff'][i % 4], transition: `transform ${1.4 + Math.random()}s ease-in, opacity 1.6s`, pointerEvents: 'none' });
-        card.appendChild(piece);
-        requestAnimationFrame(() => requestAnimationFrame(() => { piece.style.transform = `translateY(${300 + Math.random() * 200}px) rotate(${Math.random() * 600}deg)`; piece.style.opacity = '0'; }));
-        setTimeout(() => piece.remove(), 2600);
+      if(reducedMotion()) return;
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      const layer = h('div', { class: 'fx-layer', 'aria-hidden': 'true' });
+      for(let i = 0; i < 22; i++){
+        const coin = i % 3 !== 2;
+        const piece = h('span', { class: `fx ${coin ? 'coin' : 'spark'}` }, coin ? null : ['✨', '⭐', '💫'][i % 3]);
+        const vars = { '--x': `${rnd(2, 92)}%`, '--s': `${coin ? rnd(20, 34) : rnd(16, 24)}px`, '--dx': `${rnd(-80, 80)}px`,
+          '--rx': `${rnd(-360, 360)}deg`, '--ry': `${rnd(540, 1440) * (i % 2 ? 1 : -1)}deg`, '--dur': `${rnd(1.6, 2.6)}s`, '--delay': `${rnd(0, .6)}s` };
+        Object.entries(vars).forEach(([k, v]) => piece.style.setProperty(k, v));
+        layer.appendChild(piece);
       }
+      document.body.appendChild(layer);
+      setTimeout(() => layer.remove(), 3500);
+    }
+    // ไฟสตรีคเพิ่ม: โชว์ 🔥 ใหญ่วันละครั้ง (นับเมื่อ /dm ได้คะแนนแล้ว)
+    function maybeStreakPop(stats){
+      if(!stats.doneToday || !stats.current) return;
+      const key = 'dmStreakCelebrated';
+      try {
+        if(localStorage.getItem(key) === stats.today) return;
+        localStorage.setItem(key, stats.today);
+      } catch { return; }
+      const pop = h('div', { class: 'streak-pop', role: 'status', 'aria-live': 'polite' },
+        h('span', { class: 'big', 'aria-hidden': 'true' }, '🔥'),
+        h('strong', {}, `${stats.current} วัน`),
+        h('p', {}, stats.current > 1 ? 'สตรีค /dm ต่อเนื่อง ไฟลุกต่อ!' : 'เริ่มจุดไฟสตรีค /dm แล้ว!'));
+      const close = () => { pop.classList.add('out'); setTimeout(() => pop.remove(), 350); };
+      pop.addEventListener('click', close);
+      document.body.appendChild(pop);
+      if(!reducedMotion()) setTimeout(celebrate, 500);
+      setTimeout(close, 2800);
     }
     $('actionbar-btn').addEventListener('click', () => state.mode === 'plan' ? savePlan() : confirmSubmit());
 
@@ -877,7 +993,11 @@
       $('streak-flame').textContent = cold ? '🧊' : '🔥';
       $('streak-count').textContent = String(stats.current);
       button.title = `สตรีค /dm ${stats.current} วัน`;
-      button.setAttribute('aria-label', `สตรีค /dm ${stats.current} วัน สูงสุด ${stats.best} วัน กดเพื่อดูปฏิทิน`);
+      button.setAttribute('aria-label', `สตรีค /dm ${stats.current} วัน แตะเพื่อดูสถิติสูงสุดและปฏิทิน`);
+      $('streak-best').textContent = String(stats.best);
+      const nextBadge = DM_BADGES.find((b) => b.days > stats.current);
+      $('streak-next').textContent = nextBadge ? `อีก ${nextBadge.days - stats.current} วัน → ${nextBadge.icon} ${nextBadge.days}` : 'ครบทุกเป้า 👑';
+      maybeStreakPop(stats);
     }
     function monthTitle(ym){
       const [y, m] = ym.split('-').map(Number);
@@ -948,7 +1068,7 @@
         })),
         h('div', { class: 'sheet-actions', style: 'grid-template-columns:1fr' }, h('button', { class: 'btn', type: 'button', onclick: closeSheet }, 'ปิด')));
     }
-    $('streak').addEventListener('click', () => { if(state.dm) openDmCalendar(); });
+    $('streak-cal').addEventListener('click', () => { setFlip($('streak'), false); if(state.dm) openDmCalendar(); });
 
     // ---------- Plan editor ----------
     function renderEditor(){
