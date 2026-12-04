@@ -241,15 +241,43 @@ async function getDmHistory(userId) {
 }
 
 // ---------- Submit ----------
-function webGroupSource(userId) {
-  const groupId = process.env.LINE_GROUP_ID
+function webGroupId() {
+  return process.env.LINE_GROUP_ID
     || (/^C/.test(process.env.LINE_TARGET_ID || '') ? process.env.LINE_TARGET_ID : '');
+}
+
+function webGroupSource(userId) {
+  const groupId = webGroupId();
   return groupId ? { type: 'group', groupId, userId } : { type: 'user', userId };
 }
 
 function formatPointsText(value) {
   const num = Math.round(Number(value || 0) * 100) / 100;
-  return Number.isInteger(num) ? String(num) : String(num);
+  return String(num);
+}
+
+// ข้อความสรุปที่ส่งเข้ากลุ่มทุกครั้งที่กดส่งจากหน้า To Do: ชื่อ + คะแนนแต่ละคำสั่ง + คะแนนวันนี้/เดือนนี้
+function buildSubmitSummary({ name, accepted, todayPoints, monthTotal }) {
+  const lines = [`📝 To Do List · ${name}`];
+  for (const result of accepted) {
+    const label = `${result.command}${result.text ? ` ${result.text}` : ''}`;
+    lines.push(result.status === 'recorded'
+      ? `✅ ${label} · +${formatPointsText(result.points)}`
+      : `📸 ${label} · รอรูปหลักฐาน`);
+  }
+  const added = accepted
+    .filter((result) => result.status === 'recorded')
+    .reduce((sum, result) => sum + Number(result.points || 0), 0);
+  if (added > 0) lines.push(`➕ ครั้งนี้ +${formatPointsText(added)} คะแนน`);
+  if (todayPoints != null) lines.push(`⭐ ${name} วันนี้ได้ ${formatPointsText(todayPoints)} คะแนน`);
+  if (monthTotal != null) lines.push(`💎 คะแนนสะสมเดือนนี้: ${formatPointsText(monthTotal)} คะแนน`);
+  const notices = [...new Set(accepted.flatMap((result) => result.notices || []))];
+  lines.push(...notices);
+  const queued = accepted.filter((result) => result.status === 'queued');
+  if (queued.length) {
+    lines.push(`📷 ${name} ส่งรูปหลักฐานในกลุ่มอีก ${queued.length} รูป ตามลำดับ: ${queued.map((result) => result.command).join(' → ')}`);
+  }
+  return lines.join('\n');
 }
 
 async function submitCommands(user, rawItems) {
@@ -303,26 +331,13 @@ async function submitCommands(user, rawItems) {
   if (accepted.length) {
     const displayName = await safeGetDisplayName(user.userId, webGroupSource(user.userId)).catch(() => null);
     const name = (displayName && displayName !== 'คุณ') ? displayName : (user.name || 'สมาชิก');
-    const lines = [`📝 To Do List · ${name}`];
-    for (const result of accepted) {
-      const label = `${result.command}${result.text ? ` ${result.text}` : ''}`;
-      lines.push(result.status === 'recorded'
-        ? `✅ ${label} · +${formatPointsText(result.points)}`
-        : `📸 ${label} · รอรูปหลักฐาน`);
-    }
-    const queued = accepted.filter((result) => result.status === 'queued');
-    if (accepted.some((result) => result.status === 'recorded')) {
-      try {
-        const total = await sumUserMonth(user.userId, monthKey());
-        lines.push(`💎 คะแนนสะสมรวม: ${formatPointsText(total)} คะแนน`);
-      } catch (_) {}
-    }
-    const notices = [...new Set(accepted.flatMap((result) => result.notices || []))];
-    lines.push(...notices);
-    if (queued.length) {
-      lines.push(`📷 ${name} ส่งรูปหลักฐานในกลุ่มอีก ${queued.length} รูป ตามลำดับ: ${queued.map((result) => result.command).join(' → ')}`);
-    }
-    await push(lines.join('\n'));
+    const [todayStatus, monthTotal] = await Promise.all([
+      getTodayStatus(user.userId).catch(() => null),
+      sumUserMonth(user.userId, monthKey()).catch(() => null)
+    ]);
+    const text = buildSubmitSummary({ name, accepted, todayPoints: todayStatus?.todayPoints ?? null, monthTotal });
+    // ส่งเข้ากลุ่มเสมอ แม้ LINE_TARGET_ID จะตั้งเป็น userId ของคนใดคนหนึ่ง
+    await push(text, webGroupId() || undefined);
     pushed = true;
   }
 
@@ -388,6 +403,7 @@ async function todoSubmitHandler(req, res) {
 
 module.exports = {
   COMMAND_CATALOG,
+  buildSubmitSummary,
   getDmHistory,
   sanitizePlan,
   todoConfigHandler,

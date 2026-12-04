@@ -373,8 +373,8 @@ async function replyWithInspireAndTotal(replyToken, baseMessage, displayName, us
   await replyWithInspire(replyToken, lines.filter(Boolean).join('\n'));
 }
 
-async function push(text) {
-  const to = process.env.LINE_TARGET_ID || process.env.LINE_GROUP_ID || process.env.LINE_USER_ID;
+async function push(text, target) {
+  const to = target || process.env.LINE_TARGET_ID || process.env.LINE_GROUP_ID || process.env.LINE_USER_ID;
   if (!to) {
     console.warn('No LINE_TARGET_ID/LINE_GROUP_ID/LINE_USER_ID set; skip push');
     return;
