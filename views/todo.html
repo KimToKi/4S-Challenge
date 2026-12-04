@@ -224,6 +224,7 @@
     .stat small{color:var(--muted);font-size:11.5px;font-weight:600}
     .stat-top{display:inline-flex;align-items:center;gap:4px;height:46px}
     .stat-top b{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+    .forecast{margin-top:-2px;color:color-mix(in srgb,var(--level-accent) 70%,var(--muted));font-size:10.5px;font-weight:700;opacity:.8;font-variant-numeric:tabular-nums}
     .stat-ico{font-size:24px;filter:drop-shadow(0 0 6px #f0c84b88)}
     .stat .ring{width:46px;height:46px;box-shadow:0 0 14px var(--level-glow)}
     .stat .ring::before{inset:5px}
@@ -310,6 +311,7 @@
         <div class="stat">
           <span class="stat-top"><span class="stat-ico" aria-hidden="true">⭐</span><b id="chip-points">0</b></span>
           <small>คะแนนวันนี้</small>
+          <span class="forecast" id="forecast" hidden></span>
         </div>
       </div>
       <div class="level-row" id="level-row" hidden>
@@ -568,11 +570,48 @@
       wrap.append(img);
       $('me').href = `/profile?user_id=${encodeURIComponent(state.user.userId)}`;
     }
+    // คะแนนคาดการณ์: ถ้าทำรายการในแผนวันนี้ที่เหลือครบ จะได้เพิ่มอีกประมาณเท่าไร
+    // ใช้ตัวเลข "+N" จากกติกาในแคตตาล็อก (/for คูณจำนวนสาย) ไม่นับ /ppv และ /pin เพราะคะแนนขึ้นกับยอด
+    // รายการที่รอรูปยังนับเป็นคะแนนที่จะได้ เพราะยังไม่ได้บันทึกคะแนน
+    function itemEstimate(catalogItem, text){
+      if(!catalogItem || catalogItem.command === '/ppv' || catalogItem.command === '/pin') return 0;
+      const match = String(catalogItem.points || '').match(/\+(\d+(?:\.\d+)?)/);
+      if(!match) return 0;
+      const base = Number(match[1]);
+      if(catalogItem.command === '/for') return base * Math.max(1, parseInt(text, 10) || 1);
+      return base;
+    }
+    function forecastPoints(){
+      const usedByCommand = new Map();
+      let total = 0;
+      for(const slot of sortedSlots()){
+        for(const item of slot.items){
+          const catalogItem = state.byCommand.get(item.command);
+          if(!catalogItem) continue;
+          const used = usedByCommand.get(item.command) || 0;
+          usedByCommand.set(item.command, used + 1);
+          const scored = doneCount(item.command);
+          // รายการวันละครั้ง: ทำแล้วไม่ได้เพิ่ม และนับในแผนได้ครั้งเดียว
+          if(catalogItem.daily ? (scored > 0 || used > 0) : used < scored) continue;
+          total += itemEstimate(catalogItem, draftText(`${slot.id}:${item.id}`, item.text));
+        }
+      }
+      return Math.round(total * 100) / 100;
+    }
+    function renderForecast(){
+      const el = $('forecast');
+      if(!el || !state.plan) return;
+      const extra = forecastPoints();
+      el.hidden = extra <= 0;
+      el.textContent = `ทำครบ +${extra}`;
+      el.title = `ถ้าทำแผนวันนี้ที่เหลือครบ คาดว่าจะได้เพิ่มประมาณ ${extra} คะแนน (ไม่นับ /ppv และ /pin)`;
+    }
     function renderHeader(){
       $('hello-title').textContent = state.user?.name || 'To Do';
       renderAvatar();
       $('chip-date').textContent = new Intl.DateTimeFormat('th-TH', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date());
       $('chip-points').textContent = String(state.today.todayPoints ?? 0);
+      renderForecast();
       const planItems = sortedSlots().flatMap((slot) => slot.items);
       const done = planItems.filter((item) => doneCount(item.command) > 0 || waitingCount(item.command) > 0).length;
       $('ring-value').textContent = `${done}/${planItems.length}`;
@@ -606,6 +645,7 @@
         'aria-label': `ข้อความต่อท้าย ${item.command}`, 'aria-invalid': selected && !valid ? 'true' : 'false',
         oninput: (event) => {
           state.drafts.set(key, event.target.value);
+          if(item.command === '/for') renderForecast();
           preview.textContent = `ส่งเป็น: ${item.command}${event.target.value.trim() ? ` ${event.target.value.trim()}` : ''}`;
           if(event.target.value.trim() && !state.selected.has(key) && !locked){ state.selected.add(key); card.classList.add('is-selected'); renderActionBar(); }
           event.target.setAttribute('aria-invalid', state.selected.has(key) && !textValid(catalogItem, event.target.value) ? 'true' : 'false');
