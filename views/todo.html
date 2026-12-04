@@ -195,24 +195,49 @@
     @keyframes lvPop{from{transform:scale(.6);opacity:0}}
     @keyframes float{50%{transform:translateY(-6px)}}
 
-    /* ===== สตรีค /dm ===== */
-    .hello-side{display:flex;align-items:center;gap:10px}
-    .me{display:flex;align-items:center;gap:14px;min-width:0;color:inherit;text-decoration:none}
-    .me-avatar{position:relative;display:grid;place-items:center;flex:none;width:64px;height:64px;border:2px solid var(--level-accent);border-radius:50%;background:#1d1914;color:var(--level-accent);font-size:26px;font-weight:800;overflow:hidden;box-shadow:0 0 18px var(--level-glow)}
+    /* ===== การ์ดโปรไฟล์ (หัวหน้า To Do) ===== */
+    .hero-card{padding:0 0 18px;text-align:center}
+    .hero-card::before,.hero-card::after{display:none}
+    .cover{position:relative;height:118px;overflow:hidden;
+      background:
+        radial-gradient(120% 140% at 15% 0%,color-mix(in srgb,var(--level-accent) 55%,transparent),transparent 55%),
+        radial-gradient(90% 120% at 100% 20%,#a51e2b88,transparent 60%),
+        linear-gradient(160deg,#2a1d12,#14100c 70%)}
+    .cover{mask:linear-gradient(#000 45%,transparent);-webkit-mask:linear-gradient(#000 45%,transparent)}
+    .cover-rays{position:absolute;inset:-40% -10%;background:repeating-conic-gradient(from 200deg at 20% 0%,#ffffff10 0 4deg,transparent 4deg 14deg);animation:rays 26s linear infinite;mask:linear-gradient(#000,transparent 80%);-webkit-mask:linear-gradient(#000,transparent 80%)}
+    @keyframes rays{to{transform:rotate(8deg)}}
+    .cover-stars{position:absolute;inset:0;background-image:
+        radial-gradient(1.5px 1.5px at 12% 30%,#fff,transparent),radial-gradient(1px 1px at 28% 62%,#ffe99b,transparent),
+        radial-gradient(1.5px 1.5px at 46% 18%,#fff,transparent),radial-gradient(1px 1px at 63% 48%,#fff,transparent),
+        radial-gradient(2px 2px at 78% 26%,#ffe99b,transparent),radial-gradient(1px 1px at 90% 66%,#fff,transparent),
+        radial-gradient(1px 1px at 8% 78%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 80%,#ffe99b,transparent);
+      animation:twinkle 3.2s ease-in-out infinite}
+    @keyframes twinkle{50%{opacity:.35}}
+    .cover-mark{position:absolute;left:50%;top:14px;transform:translateX(-50%);color:#ffffff12;font-size:44px;font-weight:900;letter-spacing:.06em;white-space:nowrap;line-height:1}
+    .me{position:relative;display:grid;justify-items:center;gap:2px;margin-top:-52px;padding:0 18px;color:inherit;text-decoration:none}
+    .me-avatar{position:relative;display:grid;place-items:center;width:96px;height:96px;margin-bottom:8px;border:3px solid var(--level-accent);border-radius:50%;background:radial-gradient(circle at 30% 25%,#3a2c1c,#16120e);color:var(--level-accent);font-size:38px;font-weight:800;overflow:hidden;box-shadow:0 0 0 5px #171310,0 0 30px var(--level-glow)}
     .me-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    .me-copy{display:grid;gap:4px;min-width:0}
-    .me-copy h1{margin:0;font-size:clamp(20px,4.6vw,26px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .hero-card h1{max-width:100%;margin:0;font-size:clamp(21px,5.4vw,28px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .me-meta{color:var(--muted);font-size:13px}
-    .me-meta b{color:var(--level-accent);font-variant-numeric:tabular-nums}
-    @media(max-width:520px){.me-avatar{width:54px;height:54px}}
-    .streak{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:6px 14px 6px 10px;border:1px solid #ff8b3255;border-radius:999px;background:#ff8b3214;color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s var(--ease),border-color .2s var(--ease)}
-    .streak:hover{transform:scale(1.05);border-color:#ffb060}
-    .streak.is-cold{border-color:#7cc8ff44;background:#7cc8ff10}
-    .streak-flame{font-size:26px;line-height:1;filter:drop-shadow(0 0 8px #ff8b32aa);animation:flicker 2.4s ease-in-out infinite}
+    .stats{display:flex;justify-content:center;gap:10px;margin:16px 16px 0}
+    .stat{flex:1 1 0;max-width:150px;display:grid;justify-items:center;align-content:center;gap:6px;min-height:92px;padding:10px 6px;border:1px solid var(--line-soft);border-radius:18px;background:#0c0a0899;color:var(--ink);font:inherit}
+    .stat small{color:var(--muted);font-size:11.5px;font-weight:600}
+    .stat-top{display:inline-flex;align-items:center;gap:4px;height:46px}
+    .stat-top b{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+    .stat-ico{font-size:24px;filter:drop-shadow(0 0 6px #f0c84b88)}
+    .stat .ring{width:46px;height:46px;box-shadow:0 0 14px var(--level-glow)}
+    .stat .ring::before{inset:5px}
+    .stat .ring strong{font-size:13px}
+    .streak{cursor:pointer;border-color:#ff8b3255;background:radial-gradient(90px 60px at 50% 30%,#ff8b3222,transparent 70%),#0c0a0899;transition:transform .15s var(--ease),border-color .2s var(--ease)}
+    .streak:hover,.streak:active{transform:translateY(-2px);border-color:#ffb060}
+    .streak.is-cold{border-color:#7cc8ff44;background:radial-gradient(90px 60px at 50% 30%,#7cc8ff1c,transparent 70%),#0c0a0899}
+    .streak-flame{font-size:28px;line-height:1;filter:drop-shadow(0 0 8px #ff8b32aa);animation:flicker 2.4s ease-in-out infinite}
     .streak.is-cold .streak-flame{filter:drop-shadow(0 0 8px #7cc8ff88);animation:none}
-    .streak b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
     @keyframes flicker{50%{transform:scale(1.1) rotate(-3deg)}}
-    @media(max-width:520px){.hello-side{flex-direction:column;gap:6px}}
+    .hero-card .level-row{margin:12px 16px 0;text-align:left}
+    @media(prefers-reduced-motion:reduce){.cover-rays,.cover-stars,.streak-flame{animation:none}}
+
+    /* ===== สตรีค /dm ===== */
     .cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
     .cal-head h2{margin:0}
     .cal-nav{display:flex;gap:8px}
@@ -262,18 +287,29 @@
   </header>
 
   <main class="wrap">
-    <header class="page-hero rise">
-      <div class="hello">
-        <a class="me" id="me" href="/profile" aria-label="ดูโปรไฟล์ของฉัน">
-          <span class="me-avatar" id="me-avatar" aria-hidden="true">👤</span>
-          <span class="me-copy">
-            <h1 id="hello-title">To Do</h1>
-            <span class="me-meta" id="chips" hidden><span id="chip-date"></span> · ⭐ <b id="chip-points">0</b></span>
-          </span>
-        </a>
-        <div class="hello-side">
-          <div class="ring" id="ring" role="img" aria-label="ความคืบหน้าแผนวันนี้"><span><strong id="ring-value">0/0</strong><small>ทำแล้ววันนี้</small></span></div>
-          <button type="button" class="streak" id="streak" hidden aria-haspopup="dialog"><span class="streak-flame" id="streak-flame" aria-hidden="true">🔥</span><b id="streak-count">0</b></button>
+    <header class="page-hero hero-card rise">
+      <div class="cover" aria-hidden="true">
+        <span class="cover-rays"></span>
+        <span class="cover-stars"></span>
+        <span class="cover-mark">4S TO SILVER</span>
+      </div>
+      <a class="me" id="me" href="/profile" aria-label="ดูโปรไฟล์ของฉัน">
+        <span class="me-avatar" id="me-avatar" aria-hidden="true">👤</span>
+        <h1 id="hello-title">To Do</h1>
+        <span class="me-meta" id="chips" hidden><span id="chip-date"></span></span>
+      </a>
+      <div class="stats">
+        <div class="stat">
+          <div class="ring" id="ring" role="img" aria-label="ความคืบหน้าแผนวันนี้"><span><strong id="ring-value">0/0</strong></span></div>
+          <small>ทำแล้ววันนี้</small>
+        </div>
+        <button type="button" class="stat streak" id="streak" hidden aria-haspopup="dialog">
+          <span class="stat-top"><span class="streak-flame" id="streak-flame" aria-hidden="true">🔥</span><b id="streak-count">0</b></span>
+          <small>สตรีค /dm</small>
+        </button>
+        <div class="stat">
+          <span class="stat-top"><span class="stat-ico" aria-hidden="true">⭐</span><b id="chip-points">0</b></span>
+          <small>คะแนนวันนี้</small>
         </div>
       </div>
       <div class="level-row" id="level-row" hidden>
