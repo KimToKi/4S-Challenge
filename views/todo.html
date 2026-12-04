@@ -197,19 +197,15 @@
     @media(max-width:760px){.level-row{grid-template-columns:auto minmax(0,1fr);}.level-row small{grid-column:1/-1}}
 
     /* ===== สตรีค /dm ===== */
-    .streak{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;margin-top:14px;padding:14px 16px;border:1px solid #ff8b3266;border-radius:18px;background:radial-gradient(260px 140px at 0% 50%,#ff8b3226,transparent 70%),#0c0a08cc;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s var(--ease),transform .15s var(--ease)}
-    .streak:hover{border-color:#ffb060;transform:translateY(-1px)}
-    .streak.is-cold{border-color:#7cc8ff55;background:radial-gradient(260px 140px at 0% 50%,#7cc8ff1c,transparent 70%),#0c0a08cc}
-    .streak-flame{font-size:38px;line-height:1;filter:drop-shadow(0 0 12px #ff8b32aa);animation:flicker 2.4s ease-in-out infinite}
-    .streak.is-cold .streak-flame{filter:drop-shadow(0 0 10px #7cc8ff88);animation:none}
-    @keyframes flicker{50%{transform:scale(1.08) rotate(-3deg)}}
-    .streak-copy{display:grid;gap:2px;min-width:0}
-    .streak-copy strong{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
-    .streak-copy strong small{font-size:14px;font-weight:700;margin-left:4px}
-    .streak-copy span{color:var(--muted);font-size:12.5px}
-    .streak-copy .hint{color:#ffc27a}
-    .streak.is-cold .streak-copy .hint{color:#a8dcff}
-    .streak-cta{padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);font-size:12.5px;font-weight:700;white-space:nowrap}
+    .hello-side{display:flex;align-items:center;gap:10px}
+    .streak{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:6px 14px 6px 10px;border:1px solid #ff8b3255;border-radius:999px;background:#ff8b3214;color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s var(--ease),border-color .2s var(--ease)}
+    .streak:hover{transform:scale(1.05);border-color:#ffb060}
+    .streak.is-cold{border-color:#7cc8ff44;background:#7cc8ff10}
+    .streak-flame{font-size:26px;line-height:1;filter:drop-shadow(0 0 8px #ff8b32aa);animation:flicker 2.4s ease-in-out infinite}
+    .streak.is-cold .streak-flame{filter:drop-shadow(0 0 8px #7cc8ff88);animation:none}
+    .streak b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+    @keyframes flicker{50%{transform:scale(1.1) rotate(-3deg)}}
+    @media(max-width:520px){.hello-side{flex-direction:column;gap:6px}}
     .cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
     .cal-head h2{margin:0}
     .cal-nav{display:flex;gap:8px}
@@ -266,7 +262,10 @@
           <h1 id="hello-title">เช็คลิสต์วันนี้</h1>
           <p class="sub" id="hello-sub">กดเลือกคำสั่ง พิมพ์ข้อความต่อท้าย แล้วส่งเข้ากลุ่มเป็นข้อความเดียว ไม่ต้องพิมพ์คำสั่งเอง</p>
         </div>
-        <div class="ring" id="ring" role="img" aria-label="ความคืบหน้าแผนวันนี้"><span><strong id="ring-value">0/0</strong><small>ทำแล้ววันนี้</small></span></div>
+        <div class="hello-side">
+          <div class="ring" id="ring" role="img" aria-label="ความคืบหน้าแผนวันนี้"><span><strong id="ring-value">0/0</strong><small>ทำแล้ววันนี้</small></span></div>
+          <button type="button" class="streak" id="streak" hidden aria-haspopup="dialog"><span class="streak-flame" id="streak-flame" aria-hidden="true">🔥</span><b id="streak-count">0</b></button>
+        </div>
       </div>
       <div class="level-row" id="level-row" hidden>
         <span class="level-badge" id="level-badge">🌱 Level 0</span>
@@ -277,15 +276,6 @@
         <span class="chip">📅 <span id="chip-date"></span></span>
         <span class="chip">⭐ วันนี้ <b id="chip-points">0</b> คะแนน</span>
       </div>
-      <button type="button" class="streak" id="streak" hidden aria-haspopup="dialog">
-        <span class="streak-flame" id="streak-flame" aria-hidden="true">🔥</span>
-        <span class="streak-copy">
-          <strong id="streak-count">0<small>วัน</small></strong>
-          <span>สตรีค /dm ทบทวนเป้าหมายต่อเนื่อง · สูงสุด <span id="streak-best">0</span> วัน</span>
-          <span class="hint" id="streak-hint"></span>
-        </span>
-        <span class="streak-cta">📅 ปฏิทิน</span>
-      </button>
     </header>
 
     <div id="gate" hidden></div>
@@ -787,17 +777,12 @@
       const button = $('streak');
       if(!state.dm){ button.hidden = true; return; }
       const stats = dmStats();
-      const pendingDm = (state.today.pendingPhotos || []).includes('/dm');
       const cold = stats.current === 0;
       button.hidden = false;
       button.classList.toggle('is-cold', cold);
       $('streak-flame').textContent = cold ? '🧊' : '🔥';
-      $('streak-count').replaceChildren(String(stats.current), h('small', {}, 'วัน'));
-      $('streak-best').textContent = String(stats.best);
-      $('streak-hint').textContent = stats.doneToday ? '✅ วันนี้จุดไฟแล้ว เก่งมาก!'
-        : pendingDm ? '📸 ส่งรูป /dm ในกลุ่ม เพื่อจุดไฟวันนี้'
-        : cold ? 'ทำ /dm วันนี้ เพื่อเริ่มจุดไฟใหม่'
-        : `ทำ /dm วันนี้ เพื่อต่อไฟเป็น ${stats.current + 1} วัน`;
+      $('streak-count').textContent = String(stats.current);
+      button.title = `สตรีค /dm ${stats.current} วัน`;
       button.setAttribute('aria-label', `สตรีค /dm ${stats.current} วัน สูงสุด ${stats.best} วัน กดเพื่อดูปฏิทิน`);
     }
     function monthTitle(ym){
