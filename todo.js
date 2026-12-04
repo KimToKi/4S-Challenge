@@ -5,6 +5,7 @@
 // - คำสั่งที่ต้องมีรูปหลักฐาน ผู้ใช้ยังต้องส่งรูปในกลุ่มตามลำดับเหมือนเดิม
 const axios = require('axios');
 const {
+  CUMULATIVE_RANKING_START_MONTH,
   getFiscalYearRange,
   getEventsSinceMonth,
   supabase,
@@ -229,6 +230,32 @@ async function getFiscalPoints(userId) {
   return { points: Math.round(points * 100) / 100, fiscalYearLabel: fiscalYear.label };
 }
 
+// สตรีค /dm: วันที่ทำ /dm สำเร็จ (บันทึกคะแนนแล้ว) ตั้งแต่เดือนที่เริ่ม 4S
+// ส่งรายการวันกลับไป ให้หน้าเว็บคำนวณสตรีคและวาดปฏิทินเอง
+async function getDmHistory(userId) {
+  const events = await getEventsSinceMonth(CUMULATIVE_RANKING_START_MONTH, userId);
+  const days = new Map();
+  for (const event of events) {
+    if (String(event.command || '').trim().toLowerCase() !== '/dm' || !event.timestamp) continue;
+    const date = localDateKey(new Date(event.timestamp));
+    if (days.has(date)) continue;
+    days.set(date, {
+      date,
+      time: event.timestamp,
+      detail: String(event.detail || '')
+        .split('|')
+        .filter((part) => part.trim() && !/^evidence:/i.test(part.trim()))
+        .join(' · ')
+        .slice(0, 200)
+    });
+  }
+  return {
+    startDate: `${CUMULATIVE_RANKING_START_MONTH}-01`,
+    today: localDateKey(),
+    days: [...days.values()].sort((a, b) => (a.date < b.date ? -1 : 1))
+  };
+}
+
 // ---------- Submit ----------
 function webGroupSource(userId) {
   const groupId = process.env.LINE_GROUP_ID
@@ -338,12 +365,13 @@ async function todoDataHandler(req, res) {
   try {
     res.set('Cache-Control', 'no-store');
     const user = await requireLineUser(req);
-    const [{ plan, isDefault }, today, level] = await Promise.all([
+    const [{ plan, isDefault }, today, level, dm] = await Promise.all([
       loadPlan(user.userId),
       getTodayStatus(user.userId),
-      getFiscalPoints(user.userId).catch(() => ({ points: 0, fiscalYearLabel: '' }))
+      getFiscalPoints(user.userId).catch(() => ({ points: 0, fiscalYearLabel: '' })),
+      getDmHistory(user.userId).catch((err) => { console.error('DM history error:', err?.message); return null; })
     ]);
-    res.json({ user: { userId: user.userId, name: user.name, picture: user.picture }, plan, isDefault, today, level });
+    res.json({ user: { userId: user.userId, name: user.name, picture: user.picture }, plan, isDefault, today, level, dm });
   } catch (err) {
     sendError(res, err);
   }
@@ -363,11 +391,12 @@ async function todoSubmitHandler(req, res) {
   try {
     const user = await requireLineUser(req);
     const result = await submitCommands(user, req.body?.items);
-    const [today, level] = await Promise.all([
+    const [today, level, dm] = await Promise.all([
       getTodayStatus(user.userId).catch(() => null),
-      getFiscalPoints(user.userId).catch(() => null)
+      getFiscalPoints(user.userId).catch(() => null),
+      getDmHistory(user.userId).catch(() => null)
     ]);
-    res.json({ ...result, today, level });
+    res.json({ ...result, today, level, dm });
   } catch (err) {
     sendError(res, err);
   }
@@ -375,6 +404,7 @@ async function todoSubmitHandler(req, res) {
 
 module.exports = {
   COMMAND_CATALOG,
+  getDmHistory,
   sanitizePlan,
   todoConfigHandler,
   todoDataHandler,

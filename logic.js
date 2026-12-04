@@ -2100,6 +2100,7 @@ async function countdownHandler(req, res) {
 }
 
 module.exports = {
+  CUMULATIVE_RANKING_START_MONTH,
   getFiscalYearRange,
   getEventsSinceMonth,
   supabase,

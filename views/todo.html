@@ -195,6 +195,50 @@
     @keyframes lvPop{from{transform:scale(.6);opacity:0}}
     @keyframes float{50%{transform:translateY(-6px)}}
     @media(max-width:760px){.level-row{grid-template-columns:auto minmax(0,1fr);}.level-row small{grid-column:1/-1}}
+
+    /* ===== สตรีค /dm ===== */
+    .streak{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;margin-top:14px;padding:14px 16px;border:1px solid #ff8b3266;border-radius:18px;background:radial-gradient(260px 140px at 0% 50%,#ff8b3226,transparent 70%),#0c0a08cc;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s var(--ease),transform .15s var(--ease)}
+    .streak:hover{border-color:#ffb060;transform:translateY(-1px)}
+    .streak.is-cold{border-color:#7cc8ff55;background:radial-gradient(260px 140px at 0% 50%,#7cc8ff1c,transparent 70%),#0c0a08cc}
+    .streak-flame{font-size:38px;line-height:1;filter:drop-shadow(0 0 12px #ff8b32aa);animation:flicker 2.4s ease-in-out infinite}
+    .streak.is-cold .streak-flame{filter:drop-shadow(0 0 10px #7cc8ff88);animation:none}
+    @keyframes flicker{50%{transform:scale(1.08) rotate(-3deg)}}
+    .streak-copy{display:grid;gap:2px;min-width:0}
+    .streak-copy strong{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+    .streak-copy strong small{font-size:14px;font-weight:700;margin-left:4px}
+    .streak-copy span{color:var(--muted);font-size:12.5px}
+    .streak-copy .hint{color:#ffc27a}
+    .streak.is-cold .streak-copy .hint{color:#a8dcff}
+    .streak-cta{padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);font-size:12.5px;font-weight:700;white-space:nowrap}
+    .cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+    .cal-head h2{margin:0}
+    .cal-nav{display:flex;gap:8px}
+    .cal-nav button{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:#1d1914;color:var(--ink);font-size:18px;cursor:pointer}
+    .cal-nav button:disabled{opacity:.3;cursor:not-allowed}
+    .cal-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+    .cal-stat{padding:12px 14px;border:1px solid var(--line-soft);border-radius:16px;background:#0f0d0b}
+    .cal-stat small{display:block;color:var(--muted);font-size:12px}
+    .cal-stat b{display:block;margin-top:2px;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+    .cal-stat b small{display:inline;font-size:13px;color:var(--ink-2)}
+    .cal-stat .sub2{color:#ffc27a;font-size:11.5px;margin-top:2px}
+    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+    .cal-dow{color:var(--muted);font-size:12px;font-weight:800;padding-bottom:4px}
+    .cal-day{display:grid;place-items:center;justify-self:center;width:100%;max-width:46px;aspect-ratio:1;border:0;border-radius:50%;background:transparent;color:var(--ink-2);font:inherit;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;padding:0}
+    .cal-day.is-fire,.cal-day.is-ice{font-size:24px;line-height:1}
+    .cal-day.is-fire{filter:drop-shadow(0 0 6px #ff8b3288)}
+    .cal-day.is-future,.cal-day.is-before{color:#6b6255;cursor:default}
+    .cal-day.is-today{box-shadow:inset 0 0 0 2px var(--level-accent);color:var(--ink)}
+    .cal-day.is-picked{background:#ffffff14}
+    .cal-detail{min-height:44px;margin-top:12px;padding:10px 12px;border:1px solid var(--line-soft);border-radius:12px;background:#0f0d0b;color:var(--ink-2);font-size:13px;line-height:1.5}
+    .cal-detail b{color:var(--ink)}
+    .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin:16px 0}
+    .badge{display:grid;justify-items:center;gap:2px;padding:10px 6px;border:1px solid var(--line-soft);border-radius:14px;background:#0f0d0b;text-align:center}
+    .badge .b-ico{font-size:26px;filter:grayscale(1);opacity:.35}
+    .badge b{font-size:14px;font-variant-numeric:tabular-nums}
+    .badge small{color:var(--muted);font-size:11px;line-height:1.3}
+    .badge.is-won{border-color:#ff8b3266;background:linear-gradient(180deg,#2a1a10,#0f0d0b)}
+    .badge.is-won .b-ico{filter:drop-shadow(0 0 8px #ff8b32aa);opacity:1}
+    .badge.is-won small{color:#ffc27a}
   </style>
 </head>
 <body>
@@ -233,6 +277,15 @@
         <span class="chip">📅 <span id="chip-date"></span></span>
         <span class="chip">⭐ วันนี้ <b id="chip-points">0</b> คะแนน</span>
       </div>
+      <button type="button" class="streak" id="streak" hidden aria-haspopup="dialog">
+        <span class="streak-flame" id="streak-flame" aria-hidden="true">🔥</span>
+        <span class="streak-copy">
+          <strong id="streak-count">0<small>วัน</small></strong>
+          <span>สตรีค /dm ทบทวนเป้าหมายต่อเนื่อง · สูงสุด <span id="streak-best">0</span> วัน</span>
+          <span class="hint" id="streak-hint"></span>
+        </span>
+        <span class="streak-cta">📅 ปฏิทิน</span>
+      </button>
     </header>
 
     <div id="gate" hidden></div>
@@ -374,6 +427,7 @@
         state.plan = data.plan;
         state.savedPlanJson = JSON.stringify(data.plan);
         state.today = data.today;
+        state.dm = data.dm || null;
         applyLevel(data.level);
         $('gate').hidden = true;
         $('app').hidden = false;
@@ -463,6 +517,7 @@
     // ---------- Today view ----------
     function renderAll(){
       renderHeader();
+      renderStreak();
       renderPhotoAlert();
       renderTimeline();
       renderQuick();
@@ -650,6 +705,7 @@
       try {
         const result = await api('/todo/submit', { method: 'POST', body: JSON.stringify({ items: entries.map(({ command, text }) => ({ command, text })) }) });
         if(result.today) state.today = result.today;
+        if(result.dm) state.dm = result.dm;
         if(result.level) applyLevel(result.level, { celebrate: true });
         const okKeys = new Set();
         result.results.forEach((r, index) => { if(r.status !== 'rejected') okKeys.add(entries[index].key); });
@@ -695,6 +751,125 @@
       }
     }
     $('actionbar-btn').addEventListener('click', () => state.mode === 'plan' ? savePlan() : confirmSubmit());
+
+    // ---------- สตรีค /dm + ปฏิทิน ----------
+    // วันที่ทั้งหมดเป็นสตริง YYYY-MM-DD ตามเวลาไทยจากเซิร์ฟเวอร์ คำนวณแบบ UTC เพื่อไม่ให้เพี้ยนตามโซนเวลาเครื่อง
+    const DM_BADGES = [
+      { days: 3, icon: '✨', title: 'จุดประกาย' },
+      { days: 7, icon: '🔥', title: 'ครบสัปดาห์' },
+      { days: 14, icon: '💪', title: 'ไฟไม่มอด' },
+      { days: 30, icon: '🌟', title: 'ครบเดือน' },
+      { days: 60, icon: '🚀', title: 'วินัยเหล็ก' },
+      { days: 90, icon: '🏅', title: 'ติดเป็นนิสัย' },
+      { days: 180, icon: '💎', title: 'ครึ่งปีไม่หยุด' },
+      { days: 365, icon: '👑', title: 'ตำนานหนึ่งปี' }
+    ];
+    const TH_DOW = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+    const toUtc = (key) => { const [y, m, d] = key.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+    const fromUtc = (ms) => new Date(ms).toISOString().slice(0, 10);
+    const addDays = (key, n) => fromUtc(toUtc(key) + n * 86400000);
+    function dmDaySet(){ return new Set((state.dm?.days || []).map((d) => d.date)); }
+    function dmStats(){
+      const done = dmDaySet();
+      const today = state.dm?.today || '';
+      // วันนี้ยังไม่ทำ ไม่นับว่าขาด สตรีคยังต่อจากเมื่อวานได้
+      let cursor = done.has(today) ? today : addDays(today, -1);
+      let current = 0;
+      while(done.has(cursor)){ current++; cursor = addDays(cursor, -1); }
+      let best = 0; let run = 0; let prev = null;
+      for(const key of [...done].sort()){
+        run = prev && addDays(prev, 1) === key ? run + 1 : 1;
+        best = Math.max(best, run); prev = key;
+      }
+      return { done, today, current, best, doneToday: done.has(today) };
+    }
+    function renderStreak(){
+      const button = $('streak');
+      if(!state.dm){ button.hidden = true; return; }
+      const stats = dmStats();
+      const pendingDm = (state.today.pendingPhotos || []).includes('/dm');
+      const cold = stats.current === 0;
+      button.hidden = false;
+      button.classList.toggle('is-cold', cold);
+      $('streak-flame').textContent = cold ? '🧊' : '🔥';
+      $('streak-count').replaceChildren(String(stats.current), h('small', {}, 'วัน'));
+      $('streak-best').textContent = String(stats.best);
+      $('streak-hint').textContent = stats.doneToday ? '✅ วันนี้จุดไฟแล้ว เก่งมาก!'
+        : pendingDm ? '📸 ส่งรูป /dm ในกลุ่ม เพื่อจุดไฟวันนี้'
+        : cold ? 'ทำ /dm วันนี้ เพื่อเริ่มจุดไฟใหม่'
+        : `ทำ /dm วันนี้ เพื่อต่อไฟเป็น ${stats.current + 1} วัน`;
+      button.setAttribute('aria-label', `สตรีค /dm ${stats.current} วัน สูงสุด ${stats.best} วัน กดเพื่อดูปฏิทิน`);
+    }
+    function monthTitle(ym){
+      const [y, m] = ym.split('-').map(Number);
+      return new Intl.DateTimeFormat('th-TH', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 1)));
+    }
+    function dayTitle(key){
+      return new Intl.DateTimeFormat('th-TH', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(toUtc(key)));
+    }
+    function openDmCalendar(ym){
+      const stats = dmStats();
+      const startDate = state.dm.startDate;
+      const minYm = startDate.slice(0, 7); const maxYm = stats.today.slice(0, 7);
+      ym = ym || maxYm;
+      const [y, m] = ym.split('-').map(Number);
+      const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const firstDow = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+      const shiftYm = (n) => fromUtc(Date.UTC(y, m - 1 + n, 1)).slice(0, 7);
+      const byDate = new Map((state.dm.days || []).map((d) => [d.date, d]));
+      let fireCount = 0; let iceCount = 0;
+      const detail = h('div', { class: 'cal-detail', role: 'status', 'aria-live': 'polite' }, 'แตะวันในปฏิทินเพื่อดูรายละเอียด');
+      const cells = [];
+      for(let i = 0; i < firstDow; i++) cells.push(h('span', { 'aria-hidden': 'true' }));
+      for(let d = 1; d <= daysInMonth; d++){
+        const key = `${ym}-${String(d).padStart(2, '0')}`;
+        const isDone = stats.done.has(key);
+        const isToday = key === stats.today;
+        const isFuture = key > stats.today;
+        const isBefore = key < startDate;
+        const isIce = !isDone && !isFuture && !isBefore && !isToday;
+        if(isDone) fireCount++;
+        if(isIce) iceCount++;
+        const cls = ['cal-day', isDone ? 'is-fire' : isIce ? 'is-ice' : '', isToday ? 'is-today' : '', isFuture ? 'is-future' : '', isBefore ? 'is-before' : ''].filter(Boolean).join(' ');
+        const label = `${dayTitle(key)} ${isDone ? 'ทำ /dm แล้ว' : isIce ? 'ไม่ได้ทำ /dm' : isToday ? 'วันนี้ยังไม่ได้ทำ' : ''}`.trim();
+        const cell = h('button', { class: cls, type: 'button', 'aria-label': label, disabled: isFuture || isBefore,
+          onclick: () => {
+            cells.forEach((c) => c.classList?.remove('is-picked'));
+            cell.classList.add('is-picked');
+            const info = byDate.get(key);
+            if(info){
+              const time = new Intl.DateTimeFormat('th-TH', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }).format(new Date(info.time));
+              detail.replaceChildren(h('b', {}, `🔥 ${dayTitle(key)}`), h('br'), `ทำ /dm เวลา ${time} น.`, info.detail ? h('div', {}, `“${info.detail}”`) : null);
+            } else {
+              detail.replaceChildren(h('b', {}, `${isToday ? '⏳' : '🧊'} ${dayTitle(key)}`), h('br'), isToday ? 'วันนี้ยังไม่ได้ทำ /dm' : 'ไม่ได้ทำ /dm วันนี้');
+            }
+          } }, isDone ? '🔥' : isIce ? '🧊' : String(d));
+        cells.push(cell);
+      }
+      const nextBadge = DM_BADGES.find((b) => b.days > stats.best);
+      openSheet(
+        h('div', { class: 'cal-head' },
+          h('h2', {}, monthTitle(ym)),
+          h('div', { class: 'cal-nav' },
+            h('button', { type: 'button', 'aria-label': 'เดือนก่อนหน้า', disabled: ym <= minYm, onclick: () => openDmCalendar(shiftYm(-1)) }, '‹'),
+            h('button', { type: 'button', 'aria-label': 'เดือนถัดไป', disabled: ym >= maxYm, onclick: () => openDmCalendar(shiftYm(1)) }, '›'))),
+        h('p', { class: 'muted' }, 'สตรีค /dm ทบทวนเป้าหมายรายวัน · นับเมื่อส่งรูปครบและได้คะแนนแล้ว'),
+        h('div', { class: 'cal-stats' },
+          h('div', { class: 'cal-stat' }, h('small', {}, 'สตรีคตอนนี้'), h('b', {}, `${stats.current ? '🔥' : '🧊'} ${stats.current} `, h('small', {}, 'วัน')), h('div', { class: 'sub2' }, `(สูงสุด ${stats.best} วัน)`)),
+          h('div', { class: 'cal-stat' }, h('small', {}, 'ทำ / หยุดพัก ในเดือน'), h('b', {}, `🔥 ${fireCount} `, h('small', {}, `/ 🧊 ${iceCount} วัน`)))),
+        h('div', { class: 'cal-grid', role: 'grid', 'aria-label': `ปฏิทิน /dm ${monthTitle(ym)}` },
+          TH_DOW.map((dow) => h('span', { class: 'cal-dow', 'aria-hidden': 'true' }, dow)), cells),
+        detail,
+        h('h3', { style: 'margin:18px 0 0;font-size:15px' }, '🏆 เป้าหมายสตรีค'),
+        h('p', { class: 'muted', style: 'margin:4px 0 0' }, nextBadge ? `อีก ${nextBadge.days - stats.current} วันติด ถึง “${nextBadge.title}” (${nextBadge.days} วัน)` : 'ปลดล็อกครบทุกเป้าหมายแล้ว 👑'),
+        h('div', { class: 'badges' }, DM_BADGES.map((badge) => {
+          const won = stats.best >= badge.days;
+          return h('div', { class: `badge${won ? ' is-won' : ''}`, title: won ? 'ปลดล็อกแล้ว' : 'ยังไม่ปลดล็อก' },
+            h('span', { class: 'b-ico', 'aria-hidden': 'true' }, badge.icon), h('b', {}, `${badge.days} วัน`), h('small', {}, badge.title));
+        })),
+        h('div', { class: 'sheet-actions', style: 'grid-template-columns:1fr' }, h('button', { class: 'btn', type: 'button', onclick: closeSheet }, 'ปิด')));
+    }
+    $('streak').addEventListener('click', () => { if(state.dm) openDmCalendar(); });
 
     // ---------- Plan editor ----------
     function renderEditor(){
