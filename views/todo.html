@@ -194,10 +194,17 @@
     .lvup-card h2{margin:4px 0 16px;font-size:26px}
     @keyframes lvPop{from{transform:scale(.6);opacity:0}}
     @keyframes float{50%{transform:translateY(-6px)}}
-    @media(max-width:760px){.level-row{grid-template-columns:auto minmax(0,1fr);}.level-row small{grid-column:1/-1}}
 
     /* ===== สตรีค /dm ===== */
     .hello-side{display:flex;align-items:center;gap:10px}
+    .me{display:flex;align-items:center;gap:14px;min-width:0;color:inherit;text-decoration:none}
+    .me-avatar{position:relative;display:grid;place-items:center;flex:none;width:64px;height:64px;border:2px solid var(--level-accent);border-radius:50%;background:#1d1914;color:var(--level-accent);font-size:26px;font-weight:800;overflow:hidden;box-shadow:0 0 18px var(--level-glow)}
+    .me-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .me-copy{display:grid;gap:4px;min-width:0}
+    .me-copy h1{margin:0;font-size:clamp(20px,4.6vw,26px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .me-meta{color:var(--muted);font-size:13px}
+    .me-meta b{color:var(--level-accent);font-variant-numeric:tabular-nums}
+    @media(max-width:520px){.me-avatar{width:54px;height:54px}}
     .streak{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:6px 14px 6px 10px;border:1px solid #ff8b3255;border-radius:999px;background:#ff8b3214;color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s var(--ease),border-color .2s var(--ease)}
     .streak:hover{transform:scale(1.05);border-color:#ffb060}
     .streak.is-cold{border-color:#7cc8ff44;background:#7cc8ff10}
@@ -257,11 +264,13 @@
   <main class="wrap">
     <header class="page-hero rise">
       <div class="hello">
-        <div>
-          <p class="eyebrow">✅ To Do List</p>
-          <h1 id="hello-title">เช็คลิสต์วันนี้</h1>
-          <p class="sub" id="hello-sub">กดเลือกคำสั่ง พิมพ์ข้อความต่อท้าย แล้วส่งเข้ากลุ่มเป็นข้อความเดียว ไม่ต้องพิมพ์คำสั่งเอง</p>
-        </div>
+        <a class="me" id="me" href="/profile" aria-label="ดูโปรไฟล์ของฉัน">
+          <span class="me-avatar" id="me-avatar" aria-hidden="true">👤</span>
+          <span class="me-copy">
+            <h1 id="hello-title">To Do</h1>
+            <span class="me-meta" id="chips" hidden><span id="chip-date"></span> · ⭐ <b id="chip-points">0</b></span>
+          </span>
+        </a>
         <div class="hello-side">
           <div class="ring" id="ring" role="img" aria-label="ความคืบหน้าแผนวันนี้"><span><strong id="ring-value">0/0</strong><small>ทำแล้ววันนี้</small></span></div>
           <button type="button" class="streak" id="streak" hidden aria-haspopup="dialog"><span class="streak-flame" id="streak-flame" aria-hidden="true">🔥</span><b id="streak-count">0</b></button>
@@ -271,10 +280,6 @@
         <span class="level-badge" id="level-badge">🌱 Level 0</span>
         <span class="lv-track" role="progressbar" aria-label="ความคืบหน้าสู่ Level ถัดไป" aria-valuemin="0" aria-valuemax="100" id="lv-track"><i id="lv-fill"></i></span>
         <small id="lv-caption"></small>
-      </div>
-      <div class="chips" id="chips" hidden>
-        <span class="chip">📅 <span id="chip-date"></span></span>
-        <span class="chip">⭐ วันนี้ <b id="chip-points">0</b> คะแนน</span>
       </div>
     </header>
 
@@ -297,7 +302,6 @@
         </section>
       </section>
       <section id="plan-view" aria-label="จัดแผนเช็คลิสต์" hidden>
-        <p class="status" style="margin-top:16px">จัดว่าคำสั่งไหนอยู่ช่วงเวลาไหนของวัน ใส่ข้อความต่อท้ายไว้ล่วงหน้าได้ (แก้ได้อีกตอนส่ง) แล้วกดบันทึกแผน</p>
         <div id="editor" class="editor"></div>
         <div class="edit-footer">
           <button type="button" class="btn" id="add-slot">+ เพิ่มช่วงเวลา</button>
@@ -422,7 +426,7 @@
         $('gate').hidden = true;
         $('app').hidden = false;
         $('chips').hidden = false;
-        setStatus(data.isDefault ? 'นี่คือแผนตัวอย่าง กด “จัดแผน” เพื่อออกแบบเช็คลิสต์ของคุณเอง' : '');
+        setStatus(data.isDefault ? 'แผนตัวอย่าง · แก้ได้ที่ “จัดแผน”' : '');
         renderAll();
       } catch(error) {
         console.error(error);
@@ -451,7 +455,8 @@
       $('level-badge').textContent = `${rank.icon} Level ${level}`;
       requestAnimationFrame(() => { $('lv-fill').style.width = `${progress}%`; });
       $('lv-track').setAttribute('aria-valuenow', String(progress));
-      $('lv-caption').textContent = `${progress} / 100 ถึง Level ${level + 1} · สะสมปีบัญชี ${levelInfo.fiscalYearLabel || ''} ${points} คะแนน`.replace('  ', ' ');
+      $('lv-caption').textContent = `${progress}/100`;
+      $('lv-caption').title = `สะสมปีบัญชี ${levelInfo.fiscalYearLabel || ''} ${points} คะแนน`;
       let last = null;
       try { last = Number(localStorage.getItem('todoLastLevel')); localStorage.setItem('todoLastLevel', String(level)); } catch {}
       if(celebrate && Number.isFinite(last) && level > last) showLevelUp(level, rank.icon);
@@ -514,10 +519,23 @@
       renderEditor();
       renderActionBar();
     }
+    function renderAvatar(){
+      const wrap = $('me-avatar');
+      if(!state.user || wrap.dataset.for === state.user.userId) return;
+      wrap.dataset.for = state.user.userId;
+      wrap.textContent = Array.from(String(state.user.name || '👤').trim())[0] || '👤';
+      // รูปจาก LINE Login ก่อน ถ้าไม่มีใช้รูปที่บอทเก็บไว้ (เหมือนหน้า Profile)
+      const sources = [state.user.picture, `/profile/picture?user_id=${encodeURIComponent(state.user.userId)}`].filter(Boolean);
+      const img = h('img', { alt: '', referrerpolicy: 'no-referrer' });
+      img.addEventListener('error', () => { sources.shift(); if(sources.length) img.src = sources[0]; else img.remove(); });
+      img.src = sources[0];
+      wrap.append(img);
+      $('me').href = `/profile?user_id=${encodeURIComponent(state.user.userId)}`;
+    }
     function renderHeader(){
-      const name = state.user?.name ? `สวัสดี ${state.user.name} 👋` : 'เช็คลิสต์วันนี้';
-      $('hello-title').textContent = name;
-      $('chip-date').textContent = new Intl.DateTimeFormat('th-TH', { weekday: 'long', day: 'numeric', month: 'short' }).format(new Date());
+      $('hello-title').textContent = state.user?.name || 'To Do';
+      renderAvatar();
+      $('chip-date').textContent = new Intl.DateTimeFormat('th-TH', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date());
       $('chip-points').textContent = String(state.today.todayPoints ?? 0);
       const planItems = sortedSlots().flatMap((slot) => slot.items);
       const done = planItems.filter((item) => doneCount(item.command) > 0 || waitingCount(item.command) > 0).length;
