@@ -18,7 +18,8 @@ const {
   safeGetDisplayName,
   takeWebReplies,
   handleEvent,
-  push
+  push,
+  buildDmHistory
 } = require('./logic');
 
 const COMMAND_CATALOG = [
@@ -234,30 +235,9 @@ async function getFiscalPoints(userId) {
   return { points: Math.round(points * 100) / 100, fiscalYearLabel: fiscalYear.label };
 }
 
-// สตรีค /dm: วันที่ทำ /dm สำเร็จ (บันทึกคะแนนแล้ว) ตั้งแต่เดือนที่เริ่ม 4S
-// ส่งรายการวันกลับไป ให้หน้าเว็บคำนวณสตรีคและวาดปฏิทินเอง
+// สตรีค /dm: ใช้ buildDmHistory จาก logic.js ร่วมกับหน้า Profile
 async function getDmHistory(userId) {
-  const events = await getEventsSinceMonth(CUMULATIVE_RANKING_START_MONTH, userId);
-  const days = new Map();
-  for (const event of events) {
-    if (String(event.command || '').trim().toLowerCase() !== '/dm' || !event.timestamp) continue;
-    const date = localDateKey(new Date(event.timestamp));
-    if (days.has(date)) continue;
-    days.set(date, {
-      date,
-      time: event.timestamp,
-      detail: String(event.detail || '')
-        .split('|')
-        .filter((part) => part.trim() && !/^evidence:/i.test(part.trim()))
-        .join(' · ')
-        .slice(0, 200)
-    });
-  }
-  return {
-    startDate: `${CUMULATIVE_RANKING_START_MONTH}-01`,
-    today: localDateKey(),
-    days: [...days.values()].sort((a, b) => (a.date < b.date ? -1 : 1))
-  };
+  return buildDmHistory(await getEventsSinceMonth(CUMULATIVE_RANKING_START_MONTH, userId));
 }
 
 // ---------- Submit ----------

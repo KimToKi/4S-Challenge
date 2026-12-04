@@ -322,6 +322,71 @@
     .ppv-total{transition:border-color .2s var(--ease)}
     .ppv-total:hover{border-color:var(--level-accent)}
     .command-empty{margin:0;padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12.5px;text-align:center}
+
+    /* ===== การ์ดโปรไฟล์แบบมีปก (ชุดเดียวกับหน้า To Do) ===== */
+    .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .identity.hero-card{padding:0 0 18px;text-align:center}
+    .cover{position:relative;height:118px;overflow:hidden;
+      background:
+        radial-gradient(120% 140% at 15% 0%,color-mix(in srgb,var(--level-accent) 55%,transparent),transparent 55%),
+        radial-gradient(90% 120% at 100% 20%,#a51e2b88,transparent 60%),
+        linear-gradient(160deg,#2a1d12,#14100c 70%);
+      mask:linear-gradient(#000 45%,transparent);-webkit-mask:linear-gradient(#000 45%,transparent)}
+    .cover-rays{position:absolute;inset:-40% -10%;background:repeating-conic-gradient(from 200deg at 20% 0%,#ffffff10 0 4deg,transparent 4deg 14deg);animation:rays 26s linear infinite;mask:linear-gradient(#000,transparent 80%);-webkit-mask:linear-gradient(#000,transparent 80%)}
+    @keyframes rays{to{transform:rotate(8deg)}}
+    .cover-stars{position:absolute;inset:0;background-image:
+        radial-gradient(1.5px 1.5px at 12% 30%,#fff,transparent),radial-gradient(1px 1px at 28% 62%,#ffe99b,transparent),
+        radial-gradient(1.5px 1.5px at 46% 18%,#fff,transparent),radial-gradient(1px 1px at 63% 48%,#fff,transparent),
+        radial-gradient(2px 2px at 78% 26%,#ffe99b,transparent),radial-gradient(1px 1px at 90% 66%,#fff,transparent),
+        radial-gradient(1px 1px at 8% 78%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 80%,#ffe99b,transparent);
+      animation:twinkle 3.2s ease-in-out infinite}
+    @keyframes twinkle{50%{opacity:.35}}
+    .cover-mark{position:absolute;left:50%;top:14px;transform:translateX(-50%);color:#ffffff12;font-size:44px;font-weight:900;letter-spacing:.06em;white-space:nowrap;line-height:1}
+    .identity.hero-card .member-profile{position:relative;flex-direction:column;gap:8px;margin-top:-56px;padding:0 18px}
+    .identity.hero-card .avatar-ring{box-shadow:0 0 0 5px #171310,0 0 30px var(--level-glow)}
+    .identity.hero-card .member-identity{display:grid;justify-items:center;max-width:100%}
+    .identity.hero-card .member-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}
+    .identity.hero-card .business-owner{justify-items:center;text-align:center}
+    .identity.hero-card .profile-details{margin:14px 16px 0;text-align:left}
+    .hero-stats{display:flex;justify-content:center;gap:10px;margin:16px 16px 0}
+    .stat{display:grid;justify-items:center;align-content:center;gap:6px;min-height:92px;padding:10px 6px;border:1px solid var(--line-soft);border-radius:18px;background:#0c0a0899;color:var(--ink)}
+    .stat small{color:var(--muted);font-size:11.5px;font-weight:600}
+    .stat-top{display:inline-flex;align-items:center;gap:4px;height:46px}
+    .stat-top b{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+    .stat-ico{font-size:24px;filter:drop-shadow(0 0 6px #f0c84b88)}
+    .stat .mini{color:color-mix(in srgb,var(--level-accent) 70%,var(--muted));font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums}
+    .stat .mini:empty{display:none}
+    .streak{border-color:#ff8b3255;background:radial-gradient(90px 60px at 50% 30%,#ff8b3222,transparent 70%),#0c0a0899}
+    .is-cold .streak{border-color:#7cc8ff44;background:radial-gradient(90px 60px at 50% 30%,#7cc8ff1c,transparent 70%),#0c0a0899}
+    .streak-flame{font-size:28px;line-height:1;filter:drop-shadow(0 0 8px #ff8b32aa);animation:flicker 2.4s ease-in-out infinite}
+    .is-cold .streak-flame{filter:drop-shadow(0 0 8px #7cc8ff88);animation:none}
+    @keyframes flicker{50%{transform:scale(1.1) rotate(-3deg)}}
+    .streak-best{font-size:15px}
+    .streak-best b{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+    .streak-best small{color:var(--muted);font-size:11px}
+    .flip{flex:1 1 0;max-width:170px;perspective:700px;cursor:pointer;border-radius:18px;-webkit-tap-highlight-color:transparent}
+    .flip:focus-visible{outline:2px solid var(--level-accent);outline-offset:3px}
+    .flip:hover .front{border-color:color-mix(in srgb,var(--level-accent) 60%,transparent)}
+    .flip-inner{position:relative;display:grid;height:100%;transition:transform .7s cubic-bezier(.2,.9,.25,1.15);transform-style:preserve-3d}
+    .flip.is-flipped .flip-inner{transform:rotateY(180deg)}
+    .flip .face{position:relative;grid-area:1/1;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+    .flip .face.back{transform:rotateY(180deg)}
+    .flip .face.back:not(.streak){border-color:color-mix(in srgb,var(--level-accent) 45%,transparent);background:radial-gradient(100px 70px at 50% 20%,var(--level-soft),transparent 70%),#0c0a08ee}
+    .flip-hint{position:absolute;top:6px;right:9px;color:var(--muted);font-size:11px;opacity:.55}
+    .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12px;font-variant-numeric:tabular-nums}
+    .cat-grid span{display:flex;justify-content:space-between;gap:6px;color:var(--muted)}
+    .cat-grid b{color:var(--ink);font-size:13px}
+    .cat-grid .is-top b{color:var(--level-accent)}
+    @media(max-width:760px){.identity.hero-card{padding:0 0 16px}}
+    @media(prefers-reduced-motion:reduce){.flip-inner{transition:none}.cover-rays,.cover-stars,.streak-flame{animation:none}}
+    /* ตัวเลือกแบบกะทัดรัด: 2 ช่องในแถวเดียว */
+    .filters{padding:12px 14px}
+    .filters .selectors{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .filters label,.filters .selector-label-row label{font-size:11.5px}
+    .filters .selector-field,.filters .selectors > label.selector-field{gap:5px}
+    .filters select{min-height:40px;font-size:14px}
+    .filters .me-bar{margin-top:10px}
+    .filters .me-btn{min-height:32px;font-size:12px}
   </style>
 </head>
 <body>
@@ -341,10 +406,7 @@
     </div>
   </header>
   <main class="wrap">
-    <header class="head rise">
-      <h1>Profile</h1>
-      <p class="sub">คะแนน 4S และคำสั่งที่บันทึกของสมาชิก</p>
-    </header>
+    <h1 class="sr-only">Profile</h1>
 
     <section class="filters panel rise" aria-label="ตัวเลือกโปรไฟล์">
       <div class="selectors">
@@ -385,7 +447,8 @@
     </section>
 
     <div id="profile" hidden>
-      <section class="identity panel" aria-label="ข้อมูลสมาชิก">
+      <section class="identity panel hero-card" aria-label="ข้อมูลสมาชิก">
+        <div class="cover" aria-hidden="true"><span class="cover-rays"></span><span class="cover-stars"></span><span class="cover-mark">4S TO SILVER</span></div>
         <div class="member-profile">
           <div class="avatar-ring" id="avatar-ring">
             <img id="avatar" class="avatar" alt="" referrerpolicy="no-referrer" hidden>
@@ -394,6 +457,36 @@
           <div class="member-identity">
             <h2 id="member-name" class="member-name"></h2>
             <div id="business-owner" class="business-owner"></div>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="flip" id="streak" hidden role="button" tabindex="0" aria-pressed="false">
+            <div class="flip-inner">
+              <div class="face front stat streak">
+                <span class="flip-hint" aria-hidden="true">↻</span>
+                <span class="stat-top"><span class="streak-flame" id="streak-flame" aria-hidden="true">🔥</span><b id="streak-count">0</b></span>
+                <small>สตรีค /dm</small>
+              </div>
+              <div class="face back stat streak" aria-hidden="true">
+                <span class="streak-best">🏆 <b id="streak-best">0</b> <small>วัน</small></span>
+                <small>สตรีคสูงสุด</small>
+                <span class="mini" id="streak-next"></span>
+                <span class="mini" id="streak-month"></span>
+              </div>
+            </div>
+          </div>
+          <div class="flip" id="flip-points" role="button" tabindex="0" aria-pressed="false" aria-label="แตะเพื่อดูคะแนนแยกตาม S1 ถึง S4">
+            <div class="flip-inner">
+              <div class="face front stat">
+                <span class="flip-hint" aria-hidden="true">↻</span>
+                <span class="stat-top"><span class="stat-ico" aria-hidden="true">⭐</span><b id="hero-total">0</b></span>
+                <small id="hero-period">คะแนน</small>
+              </div>
+              <div class="face back stat" aria-hidden="true">
+                <span class="cat-grid" id="cat-grid"></span>
+                <small>แยกตาม 4S</small>
+              </div>
+            </div>
           </div>
         </div>
         <section class="profile-details" aria-label="ระดับและคะแนนสะสม">
@@ -1307,6 +1400,73 @@
       if(tab.id === 'tab-commands') animateCommandSection();
     }));
 
+
+    // ===== การ์ดสถิติบนปก: สตรีค /dm + คะแนน (แตะเพื่อพลิก) =====
+    const DM_BADGES = [
+      { days: 3, icon: '✨' }, { days: 7, icon: '🔥' }, { days: 14, icon: '💪' }, { days: 30, icon: '🌟' },
+      { days: 60, icon: '🚀' }, { days: 90, icon: '🏅' }, { days: 180, icon: '💎' }, { days: 365, icon: '👑' }
+    ];
+    const dayMs = 86400000;
+    const keyToUtc = (key) => { const [y, m, d] = key.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+    const shiftDay = (key, n) => new Date(keyToUtc(key) + n * dayMs).toISOString().slice(0, 10);
+    function dmStats(dm){
+      const done = new Set((dm?.days || []).map((d) => d.date));
+      const today = dm?.today || '';
+      let cursor = done.has(today) ? today : shiftDay(today, -1);
+      let current = 0;
+      while(done.has(cursor)){ current++; cursor = shiftDay(cursor, -1); }
+      let best = 0; let run = 0; let prev = null;
+      for(const key of [...done].sort()){
+        run = prev && shiftDay(prev, 1) === key ? run + 1 : 1;
+        best = Math.max(best, run); prev = key;
+      }
+      const monthDays = [...done].filter((key) => key.startsWith(today.slice(0, 7))).length;
+      return { current, best, monthDays };
+    }
+    function setFlip(el, on){
+      el.classList.toggle('is-flipped', on);
+      el.setAttribute('aria-pressed', String(on));
+      el.querySelector('.front').setAttribute('aria-hidden', String(on));
+      el.querySelector('.back').setAttribute('aria-hidden', String(!on));
+      clearTimeout(el._flipTimer);
+      if(on) el._flipTimer = setTimeout(() => setFlip(el, false), 6000);
+    }
+    document.querySelectorAll('.flip').forEach((el) => {
+      el.addEventListener('click', () => setFlip(el, !el.classList.contains('is-flipped')));
+      el.addEventListener('keydown', (e) => {
+        if(e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault(); setFlip(el, !el.classList.contains('is-flipped'));
+      });
+    });
+    function renderHeroStats(data, periodText){
+      document.querySelectorAll('.flip').forEach((el) => setFlip(el, false));
+      document.getElementById('hero-total').textContent = formatPoints(data.scores.total);
+      document.getElementById('hero-period').textContent = `คะแนน${periodText ? ` ${periodText}` : ''}`;
+      const values = ['s1', 's2', 's3', 's4'].map((key) => [key.toUpperCase(), Number(data.scores[key] || 0)]);
+      const top = Math.max(...values.map(([, v]) => v));
+      document.getElementById('cat-grid').replaceChildren(...values.map(([key, v]) => {
+        const cell = document.createElement('span');
+        if(top > 0 && v === top) cell.className = 'is-top';
+        const num = document.createElement('b');
+        num.textContent = formatPoints(v);
+        cell.append(key, num);
+        return cell;
+      }));
+      const tile = document.getElementById('streak');
+      if(!data.dm || !Array.isArray(data.dm.days)){ tile.hidden = true; return; }
+      const stats = dmStats(data.dm);
+      const cold = stats.current === 0;
+      tile.hidden = false;
+      tile.classList.toggle('is-cold', cold);
+      document.getElementById('streak-flame').textContent = cold ? '🧊' : '🔥';
+      document.getElementById('streak-count').textContent = String(stats.current);
+      document.getElementById('streak-best').textContent = String(stats.best);
+      const next = DM_BADGES.find((b) => b.days > stats.current);
+      document.getElementById('streak-next').textContent = next ? `อีก ${next.days - stats.current} วัน → ${next.icon} ${next.days}` : 'ครบทุกเป้า 👑';
+      document.getElementById('streak-month').textContent = `เดือนนี้ทำ ${stats.monthDays} วัน`;
+      tile.setAttribute('aria-label', `สตรีค /dm ${stats.current} วัน แตะเพื่อดูสถิติสูงสุด`);
+    }
+
     async function loadProfile(){
       const userId = memberSelect.value;
       if(!userId) return;
@@ -1392,6 +1552,7 @@
           : `คะแนนเดือน ${selectedMonthLabel}`;
         document.getElementById('level-points').textContent = `${formatPoints(cumulativePoints)} คะแนนปีบัญชี ${fiscalYearLabel}`;
         document.getElementById('period').textContent = periodLabel;
+        renderHeroStats(data, isCumulative ? `ปีบัญชี ${fiscalYearLabel}` : selectedMonthLabel);
         const ppvMonthLabel = isCumulative ? `เดือนนี้ · ${currentMonthLabel}` : `เดือน ${selectedMonthLabel}`;
         const achievementMonthLabel = isCumulative ? `เดือนนี้ · ${currentMonthLabel}` : `เดือน ${selectedMonthLabel}`;
         renderProfileTitles(data.titles, achievementMonthLabel);

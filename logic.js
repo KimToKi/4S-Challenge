@@ -1864,6 +1864,31 @@ async function top10Handler(req, res) {
   }
 }
 
+// สตรีค /dm: วันที่ทำ /dm สำเร็จ (บันทึกคะแนนแล้ว) ตั้งแต่เดือนที่เริ่ม 4S วันละ 1 รายการ
+// ส่งรายการวันกลับไป ให้หน้าเว็บคำนวณสตรีคและวาดปฏิทินเอง
+function buildDmHistory(events) {
+  const days = new Map();
+  for (const event of events || []) {
+    if (String(event.command || '').trim().toLowerCase() !== '/dm' || !event.timestamp) continue;
+    const date = localDateKey(new Date(event.timestamp));
+    if (days.has(date)) continue;
+    days.set(date, {
+      date,
+      time: event.timestamp,
+      detail: String(event.detail || '')
+        .split('|')
+        .filter((part) => part.trim() && !/^evidence:/i.test(part.trim()))
+        .join(' · ')
+        .slice(0, 200)
+    });
+  }
+  return {
+    startDate: `${CUMULATIVE_RANKING_START_MONTH}-01`,
+    today: localDateKey(),
+    days: [...days.values()].sort((a, b) => (a.date < b.date ? -1 : 1))
+  };
+}
+
 async function profileHandler(req, res) {
   try {
     res.set('Cache-Control', 'no-store');
@@ -1985,6 +2010,7 @@ async function profileHandler(req, res) {
           total: roundTo(profile.points, 2)
         },
         fires,
+        dm: buildDmHistory(fireEvents),
         activityEvents
       }
     });
@@ -2115,6 +2141,7 @@ module.exports = {
   handleEvent,
   handleImageEvent,
   top10Handler,
+  buildDmHistory,
   profileHandler,
   profileHistoryHandler,
   profilePictureHandler,
