@@ -619,6 +619,26 @@
     function doneCount(command){ return Number(state.today.done?.[command] || 0); }
     function waitingCount(command){ return (state.today.pendingPhotos || []).filter((c) => c === command).length; }
     function isLocked(catalogItem){ return catalogItem.daily && (doneCount(catalogItem.command) > 0 || waitingCount(catalogItem.command) > 0); }
+    // สถานะรายช่อง: คำสั่งที่ทำซ้ำได้ (เช่น /s1 สองช่อง) นับให้ทีละช่องตามลำดับในแผน
+    // ทำแล้ว 1 ครั้ง = ช่องแรกขึ้น "ทำแล้ว" ช่องถัดไปยังว่าง ส่วนรายการวันละครั้งล็อกทุกช่องเหมือนเดิม
+    function slotState(key, command){
+      const catalogItem = state.byCommand.get(command);
+      const done = doneCount(command); const waiting = waitingCount(command);
+      if(catalogItem?.daily) return { done, waiting, locked: done > 0 || waiting > 0 };
+      if(key.startsWith('quick:')) return { done: 0, waiting: 0, locked: false };
+      let index = 0;
+      for(const slot of sortedSlots()){
+        for(const item of slot.items){
+          if(`${slot.id}:${item.id}` === key){
+            const isDone = index < done;
+            const isWaiting = !isDone && index < done + waiting;
+            return { done: isDone ? 1 : 0, waiting: isWaiting ? 1 : 0, locked: isDone || isWaiting };
+          }
+          if(item.command === command) index++;
+        }
+      }
+      return { done: 0, waiting: 0, locked: false };
+    }
     function draftText(key, fallback){ return state.drafts.has(key) ? state.drafts.get(key) : (fallback || ''); }
     function textValid(catalogItem, text){
       if(!catalogItem.input) return true;
@@ -699,7 +719,7 @@
       $('chip-points').textContent = String(state.today.todayPoints ?? 0);
       renderForecast();
       const planItems = sortedSlots().flatMap((slot) => slot.items);
-      const done = planItems.filter((item) => doneCount(item.command) > 0 || waitingCount(item.command) > 0).length;
+      const done = sortedSlots().flatMap((slot) => slot.items.map((item) => slotState(`${slot.id}:${item.id}`, item.command))).filter((s) => s.locked).length;
       $('ring-value').textContent = `${done}/${planItems.length}`;
       const pct = planItems.length ? Math.round(done / planItems.length * 100) : 0;
       $('ring').style.setProperty('--p', pct);
@@ -746,12 +766,10 @@
     function itemCard(key, item, { removable = false } = {}){
       const catalogItem = state.byCommand.get(item.command);
       if(!catalogItem) return null;
-      const locked = isLocked(catalogItem);
+      const { done, waiting, locked } = slotState(key, item.command);
       const selected = state.selected.has(key);
       const text = draftText(key, item.text);
       const valid = textValid(catalogItem, text);
-      const done = doneCount(item.command);
-      const waiting = waitingCount(item.command);
       // ช่องพิมพ์: โชว์เมื่อคำสั่งต้องกรอก หรือมีข้อความอยู่แล้ว ที่เหลือซ่อนไว้หลังปุ่ม ✎
       const needsInput = Boolean(catalogItem.input?.required);
       const input = h('input', {
@@ -814,7 +832,7 @@
         const isNow = slot.id === current;
         const isPast = !passedCurrent && !isNow && current !== null && toMinutes(slot.time) < toMinutes(slots.find((s) => s.id === current).time);
         if(isNow) passedCurrent = true;
-        const finished = slot.items.filter((item) => doneCount(item.command) || waitingCount(item.command)).length;
+        const finished = slot.items.filter((item) => slotState(`${slot.id}:${item.id}`, item.command).locked).length;
         return h('section', { class: `slot${isNow ? ' is-now' : ''}${isPast ? ' is-past' : ''}`, style: `animation-delay:${index * 60}ms`, 'aria-label': `${slot.label} ${slot.time}` },
           h('span', { class: 'slot-dot', 'aria-hidden': 'true' }),
           h('div', { class: 'slot-head' },
