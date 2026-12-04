@@ -67,6 +67,25 @@
     .note-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px #d8b44a33}
     .note-input[aria-invalid="true"]{border-color:#ff948b}
     .preview-line{margin-top:6px;color:var(--muted);font-size:11.5px;font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+    /* แถวเช็คลิสต์แบบมินิมอล: แตะทั้งแถวเพื่อเลือก */
+    .item{grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .item.is-done{opacity:.55;cursor:default}
+    .item .check{width:28px;height:28px;margin:0;border-radius:9px}
+    .item-body{min-width:0}
+    .item .item-label{display:block;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .item.is-done .item-label{text-decoration:line-through;text-decoration-color:#ffffff40}
+    .item-sub{display:flex;align-items:center;gap:6px;margin-top:2px;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden}
+    .item-sub .cmd{padding:0;border:0;background:none;color:var(--muted);font-size:11.5px;font-weight:600}
+    .item-sub .pts{color:var(--gold-2);font-weight:700;font-variant-numeric:tabular-nums}
+    .item-sub .pts::before{content:"·";margin-right:6px;color:var(--muted);font-weight:400}
+    .item-sub .ph{font-size:12px}
+    .item .note-input{min-height:36px;margin-top:6px;padding:6px 10px;font-size:13px}
+    .item-end{display:flex;align-items:center;gap:6px}
+    .st{font-size:11.5px;font-weight:700;white-space:nowrap}
+    .st.done{color:#9be3a9}
+    .st.wait{color:#ffd28a}
+    .note-btn{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+    .note-btn:hover{color:var(--ink);border-color:var(--level-accent)}
     .empty-slot{padding:14px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:13px;text-align:center}
 
     .quick{margin-top:22px;padding:16px}
@@ -733,20 +752,28 @@
       const valid = textValid(catalogItem, text);
       const done = doneCount(item.command);
       const waiting = waitingCount(item.command);
-      const preview = h('div', { class: 'preview-line' }, `ส่งเป็น: ${item.command}${text.trim() ? ` ${text.trim()}` : ''}`);
+      // ช่องพิมพ์: โชว์เมื่อคำสั่งต้องกรอก หรือมีข้อความอยู่แล้ว ที่เหลือซ่อนไว้หลังปุ่ม ✎
+      const needsInput = Boolean(catalogItem.input?.required);
       const input = h('input', {
         class: 'note-input', type: 'text', maxlength: 200, value: text, disabled: locked,
         placeholder: catalogItem.input?.placeholder || 'ข้อความต่อท้าย (ไม่บังคับ)',
         'aria-label': `ข้อความต่อท้าย ${item.command}`, 'aria-invalid': selected && !valid ? 'true' : 'false',
+        hidden: locked || (!needsInput && !text.trim()),
         oninput: (event) => {
           state.drafts.set(key, event.target.value);
           if(item.command === '/for') renderForecast();
-          preview.textContent = `ส่งเป็น: ${item.command}${event.target.value.trim() ? ` ${event.target.value.trim()}` : ''}`;
-          if(event.target.value.trim() && !state.selected.has(key) && !locked){ state.selected.add(key); card.classList.add('is-selected'); renderActionBar(); }
+          if(event.target.value.trim() && !state.selected.has(key) && !locked){ state.selected.add(key); card.classList.add('is-selected'); card.querySelector('.check').setAttribute('aria-pressed', 'true'); renderActionBar(); }
           event.target.setAttribute('aria-invalid', state.selected.has(key) && !textValid(catalogItem, event.target.value) ? 'true' : 'false');
         }
       });
-      const card = h('article', { class: `item${selected ? ' is-selected' : ''}${locked ? ' is-done' : ''}` },
+      const noteBtn = !locked && input.hidden ? h('button', { class: 'note-btn', type: 'button', 'aria-label': `เพิ่มข้อความต่อท้าย ${item.command}`, title: 'เพิ่มข้อความ',
+        onclick: () => { input.hidden = false; noteBtn.remove(); input.focus(); } }, '✎') : null;
+      const shortPoints = String(catalogItem.points || '').split(' · ')[0].replace(/\s*\/\s*วัน$/, '');
+      const status = waiting
+        ? h('span', { class: 'st wait' }, `⏳ รอรูป${waiting > 1 ? ` ×${waiting}` : ''}`)
+        : done ? h('span', { class: 'st done' }, `✓ ทำแล้ว${done > 1 ? ` ×${done}` : ''}`) : null;
+      const card = h('article', { class: `item${selected ? ' is-selected' : ''}${locked ? ' is-done' : ''}`,
+        onclick: (event) => { if(!locked && !event.target.closest('button,input')) card.querySelector('.check').click(); } },
         h('button', {
           class: 'check', type: 'button', disabled: locked, 'aria-pressed': selected ? 'true' : 'false',
           'aria-label': locked ? `${item.command} ทำแล้ววันนี้` : `เลือก ${item.command}`,
@@ -763,21 +790,19 @@
             renderActionBar();
           }
         }, locked ? '✓' : '✓'),
-        h('div', {},
-          h('div', { class: 'item-top' },
-            h('code', { class: 'cmd' }, item.command),
-            h('span', { class: 'item-label' }, catalogItem.label),
-            removable ? h('button', { class: 'icon-btn del', type: 'button', style: 'width:28px;height:28px;margin-left:auto', 'aria-label': 'ลบออก',
-              onclick: () => { state.quick = state.quick.filter((q) => q.id !== item.id); state.selected.delete(key); renderQuick(); renderActionBar(); } }, '✕') : null),
-          h('div', { class: 'item-meta' },
-            h('span', { class: 'cat' }, catalogItem.category),
-            h('span', { class: 'tag pts' }, catalogItem.points),
-            catalogItem.photo ? h('span', { class: 'tag photo' }, '📸 ต้องส่งรูปในกลุ่ม') : null,
-            catalogItem.daily ? h('span', { class: 'tag' }, 'วันละครั้ง') : null,
-            done ? h('span', { class: 'tag done' }, `✅ ทำแล้ว ${done > 1 ? `×${done}` : ''}`.trim()) : null,
-            waiting ? h('span', { class: 'tag wait' }, `⏳ รอรูป ${waiting > 1 ? `×${waiting}` : ''}`.trim()) : null),
-          input, preview)
+        h('div', { class: 'item-body' },
+          h('div', { class: 'item-label' }, catalogItem.label),
+          h('div', { class: 'item-sub' },
+            h('span', { class: 'cmd' }, item.command),
+            h('span', { class: 'pts' }, shortPoints),
+            catalogItem.photo ? h('span', { class: 'ph', title: 'ต้องส่งรูปหลักฐานในกลุ่ม', 'aria-label': 'ต้องส่งรูปในกลุ่ม' }, '📸') : null),
+          input),
+        h('div', { class: 'item-end' },
+          status, noteBtn,
+          removable ? h('button', { class: 'note-btn del', type: 'button', 'aria-label': 'ลบออก',
+            onclick: () => { state.quick = state.quick.filter((q) => q.id !== item.id); state.selected.delete(key); renderQuick(); renderActionBar(); } }, '✕') : null)
       );
+      card.title = `${catalogItem.category} · ${catalogItem.points}${catalogItem.daily ? ' · วันละครั้ง' : ''}${catalogItem.photo ? ' · ต้องส่งรูปในกลุ่ม' : ''}`;
       return card;
     }
     function renderTimeline(){
